@@ -108,7 +108,7 @@ DATABASES = {
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'authorization.custom_jwt.CustomJwtAuthentication',
+        'authentication.custom_jwt.CustomJwtAuthentication',
     ),
 
 }
