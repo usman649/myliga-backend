@@ -1,4 +1,40 @@
 from django.db import models
+from .utils import validate_number
+from abstract_model.base_model import BaseModel
 
-class User(models.Model):
-    name = models.CharField(max_length=255, unique=True)
+FIELD_POSITIONS_CHOICES = (
+    ("goalkeeper", "Goalkeeper"),
+    ("defender", "Defender"),
+    ("midfielder", "Midfielder"),
+    ("forward", "Forward"),
+)
+
+USER_ROLE_CHOICES = (
+    ("player", "Player"),
+    ("admin", "Admin"),
+    ("organizer", "Organizer"),
+)
+
+
+class User(BaseModel):
+    first_name = models.CharField(max_length=255, verbose_name="Имя")
+    last_name = models.CharField(max_length=255, verbose_name="Фамилия")
+    phone_number = models.CharField(max_length=14, validators=[validate_number], verbose_name="Номер телефона")
+    email = models.EmailField(verbose_name="Электронная почта", blank=True, null=True)
+    image = models.ImageField(upload_to="users/", blank=True, null=True, verbose_name="Изображение")
+    city = models.CharField(max_length=255, blank=True, null=True, verbose_name="Город")
+    birth_date = models.DateField(blank=True, null=True, verbose_name="Дата рождения")
+    field_position = models.CharField(choices=FIELD_POSITIONS_CHOICES, verbose_name="Позиция на поле", blank=True, null=True)
+    role = models.CharField(choices=USER_ROLE_CHOICES, verbose_name="Роль", default="player")
+    is_active = models.BooleanField(default=True, verbose_name="Активен")
+
+    def __str__(self):
+        return self.first_name + " " + self.last_name
+    
+    class Meta:
+        verbose_name = "Пользователь"
+        verbose_name_plural = "Пользователи"
+        ordering = ("-created_at",)
+        unique_together = (
+            ("phone_number", "email")
+        )
