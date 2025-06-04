@@ -1,5 +1,6 @@
 from django.db import models
 from abstract_model.base_model import BaseModel
+from ckeditor_uploader.fields import RichTextUploadingField
 
 class Region(BaseModel):
     name = models.CharField(max_length=255, verbose_name="Название")
@@ -25,7 +26,31 @@ class Town(BaseModel):
         ordering = ("-created_at",)
 
 class News(BaseModel):
-    pass
+    title = models.CharField(max_length=255, verbose_name="Заголовок")
+    short_description = models.TextField(verbose_name="Краткое описание")
+    description = RichTextUploadingField(verbose_name="Описание")
+    image = models.ImageField(upload_to="news/", verbose_name="Изображение")
+
+    def __str__(self):
+        return self.title
+    
+    class Meta:
+        verobse_name = "Новость"
+        verbose_name_plural = "Новости"
+        ordering = ("-created_at",)
 
 class Event(BaseModel):
-    pass
+    title = models.CharField(max_length=255, verbose_name="Заголовок")
+    short_description = models.TextField(verbose_name="Краткое описание")
+    description = RichTextUploadingField(verbose_name="Описание")
+    image = models.ImageField(upload_to="events/", verbose_name="Изображение")
+    start_date = models.DateTimeField(verbose_name="Дата начала")
+    end_date = models.DateTimeField(verbose_name="Дата окончания")
+
+    def __str__(self):
+        return self.title
+    
+    class Meta:
+        verbose_name = "Событие"
+        verbose_name_plural = "События"
+        ordering = ("-created_at",)
