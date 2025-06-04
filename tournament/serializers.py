@@ -1,0 +1,102 @@
+from rest_framework import serializers
+from .models import Championship, Club, ClubRating, Match, UserToClubRequest, ClubToChempionshipRequest
+from authentication.serializers import UserSerializer
+
+class ChampionshipSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Championship
+        fields = (
+            'id',
+            'organizer',
+            'region',
+            'town',
+            'name',
+            'description',
+            'rules',
+            'participants_quantity',
+            'championship_format',
+            'start_date',
+            'end_date'
+        )
+
+class ClubSerializer(serializers.ModelSerializer):
+    members = UserSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Club
+        fields = (
+            'id',
+            'name',
+            'town',
+            'region',
+            'logo',
+            'description',
+            'members',
+        )
+
+class MatchSerializer(serializers.ModelSerializer):
+    home_club = ClubSerializer(read_only=True)
+    away_club = ClubSerializer(read_only=True)
+    championship = ChampionshipSerializer(read_only=True)
+    yellow_card_players = UserSerializer(many=True, read_only=True)
+    red_card_players = UserSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Match
+        fields = (
+            'id',
+            'home_club',
+            'away_club',
+            'championship',
+            'match_date',
+            'home_team_score',
+            'away_team_score',
+            'yellow_card_players',
+            'red_card_players'
+        )
+
+class ClubRatingSerializer(serializers.ModelSerializer):
+    club = ClubSerializer(read_only=True)
+    championship = ChampionshipSerializer(read_only=True)
+
+    class Meta:
+        model = ClubRating
+        fields = (
+            'id',
+            'club',
+            'championship',
+            'points',
+            'matches_played',
+            'wins',
+            'draws',
+            'losses',
+            'goals_scored',
+            'goals_conceded',
+            'goal_difference'
+        )
+
+class UserToClubRequestSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+    club = ClubSerializer(read_only=True)
+
+    class Meta:
+        model = UserToClubRequest
+        fields = (
+            'id',
+            'user',
+            'club',
+            'status'
+        )
+
+class ClubToChampionshipRequestSerializer(serializers.ModelSerializer):
+    club = ClubSerializer(read_only=True)
+    championship = ChampionshipSerializer(read_only=True)
+
+    class Meta:
+        model = ClubToChempionshipRequest
+        fields = (
+            'id',
+            'club',
+            'championship',
+            'status'
+        )
