@@ -10,6 +10,12 @@ TOURNAMENT_FORMAT_CHOICES = (
     ("elimination", "Elimination"),
 )
 
+REQUEST_CHOICES = (
+    ("pending", "Pending"),
+    ("accepted", "Accepted"),
+    ("rejected", "Rejected"),
+)
+
 class Championship(BaseModel):
     organizer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="championships", verbose_name="Организатор")
 
@@ -40,7 +46,6 @@ class Club(BaseModel):
     name = models.CharField(max_length=255, verbose_name="Название клуба")
     logo = models.ImageField(upload_to="clubs/", blank=True, null=True, verbose_name="Логотип клуба")
     description = RichTextUploadingField(blank=True, null=True, verbose_name="Описание клуба")
-    rating = models.PositiveIntegerField(default=0, verbose_name="Рейтинг клуба")
 
     def __str__(self):
         return self.name
@@ -70,3 +75,57 @@ class Match(BaseModel):
         verbose_name = "Матч"
         verbose_name_plural = "Матчи"
         ordering = ("-match_date",)
+
+
+
+class ClubRating(BaseModel):
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="ratings", verbose_name="Клуб")
+    championship = models.ForeignKey(Championship, on_delete=models.CASCADE, related_name="ratings", verbose_name="Чемпионат")
+    points = models.PositiveIntegerField(default=0, verbose_name="Очки")
+    matches_played = models.PositiveIntegerField(default=0, verbose_name="Проведенные матчи")
+    wins = models.PositiveIntegerField(default=0, verbose_name="Победы")
+    draws = models.PositiveIntegerField(default=0, verbose_name="Ничьи")
+    losses = models.PositiveIntegerField(default=0, verbose_name="Поражения")
+    goals_scored = models.PositiveIntegerField(default=0, verbose_name="Забитые голы")
+    goals_conceded = models.PositiveIntegerField(default=0, verbose_name="Пропущенные голы")
+
+    def __str__(self):
+        return self.club.name
+    
+    class Meta:
+        verbose_name = "Рейтинг клуба"
+        verbose_name_plural = "Рейтинги клубов"
+        ordering = ("-points",)
+
+class UserToClubRequest(BaseModel):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="requested_user", verbose_name="Пользователь")
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="requested_club", verbose_name="Клуб")
+    status = models.CharField(choices=REQUEST_CHOICES, default="pending", verbose_name="Статус")
+
+    def __str__(self):
+        return f"{self.user.first_name} {self.user.last_name} - {self.club.name}"
+    
+    class Meta:
+        verbose_name = "Запрос на вступление в клуб"
+        verbose_name_plural = "Запросы на вступление в клубы"
+        ordering = ("-created_at",)
+        unique_together = (
+            ("user", "club")
+        )
+
+
+class ClubToChempionshipRequest(BaseModel):
+    club = models.ForeignKey(Club, on_delete=models.CaseCADE, related_name="requested_club", verbose_name="Клуб")
+    championship = models.ForeignKey(Championship, on_delete=models.CASCADE, related_name="requested_championship", verbose_name="Чемпионат")
+    status = models.CharField(choices=REQUEST_CHOICES, default="pending", verbose_name="Статус")
+
+    def __str__(self):
+        return f"{self.club.name} - {self.championship.name}"
+    
+    class Meta:
+        verbose_name = "Запрос на вступление в чемпионат"
+        verbose_name_plural = "Запросы на вступление в чемпионаты"
+        ordering = ("-created_at",)
+        unique_together = (
+            ("club", "championship")
+        )
