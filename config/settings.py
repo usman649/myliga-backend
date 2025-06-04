@@ -34,6 +34,8 @@ INSTALLED_APPS = [
 
     #apps
     "authentication",
+    "tournament",
+    "base",
 
     #packages
     "rest_framework",
