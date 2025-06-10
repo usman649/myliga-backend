@@ -1,6 +1,7 @@
 from django.db import models
 from abstract_model.base_model import BaseModel
 from ckeditor_uploader.fields import RichTextUploadingField
+from authentication.models import User
 
 class Region(BaseModel):
     name = models.CharField(max_length=255, verbose_name="Название")
@@ -53,4 +54,19 @@ class Event(BaseModel):
     class Meta:
         verbose_name = "Событие"
         verbose_name_plural = "События"
+        ordering = ("-created_at",)
+
+
+class Notification(BaseModel):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notification", verbose_name="Пользователь")
+    title = models.CharField(max_length=255, verbose_name="Заголовок")
+    message = models.TextField(verbose_name="Сообщение")
+    is_read = models.BooleanField(default=False, verbose_name="Прочитано")
+
+    def __str__(self):
+        return self.title
+    
+    class Meta:
+        verbose_name = "Уведомление"
+        verbose_name_plural = "Уведомления"
         ordering = ("-created_at",)

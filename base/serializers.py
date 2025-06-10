@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Region, Town, News, Event
+from .models import Region, Town, News, Event, Notification
 
 class RegionSerializer(serializers.ModelSerializer):
     class Meta:
@@ -40,4 +40,16 @@ class EventSerializer(serializers.ModelSerializer):
             'image',
             'start_date',
             'end_date'
+        )
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Notification
+        fields = (
+            'id',
+            'title',
+            'message',
+            'is_read',
+            'created_at'
         )
