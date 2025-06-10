@@ -31,12 +31,13 @@ class News(BaseModel):
     short_description = models.TextField(verbose_name="Краткое описание")
     description = RichTextUploadingField(verbose_name="Описание")
     image = models.ImageField(upload_to="news/", verbose_name="Изображение")
+    is_active = models.BooleanField(default=True, verbose_name="Активно")
 
     def __str__(self):
         return self.title
     
     class Meta:
-        verobse_name = "Новость"
+        verbose_name = "Новость"
         verbose_name_plural = "Новости"
         ordering = ("-created_at",)
 
