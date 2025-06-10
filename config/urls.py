@@ -28,6 +28,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('ckeditor/', include('ckeditor_uploader.urls')),
     path("api/v1/auth/", include("authentication.urls")),
+    path("api/v1/base/", include("base.urls")),
     path("api/v1/", include("tournament.urls")),
 
     re_path(r'static/(?P<path>.*)$', serve, {'document_root': settings.STATIC_ROOT}),
