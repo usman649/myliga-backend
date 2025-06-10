@@ -1,10 +1,51 @@
 from rest_framework.viewsets import ViewSet
-from .serializers import RegionSerializer, TownSerializer, NewsSerializer, EventSerializer
+from .serializers import RegionSerializer, TownSerializer, NewsSerializer, EventSerializer, PaginationSerializer
 from .models import Region, Town, News, Event
 from rest_framework.response import Response
 from rest_framework import status
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
+from .paginations.get_news import get_news_paginator
 
-class BaseViewSet(ViewSet):
-    pass
+class NewsViewSet(ViewSet):
+    @swagger_auto_schema(
+        operation_summary="News list",
+        operation_description="News list",
+        manual_parameters=[
+            openapi.Parameter(
+                name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+        ],
+        responses={200: NewsSerializer(many=True)},
+        tags=["News"]
+    )
+    def list_news(self, request):
+        param_serializer = PaginationSerializer(data=request.query_params, context={"request": request})
+        if not param_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
+        
+        news = News.objects.filter(is_active=True)
+        return Response(data={"result": get_news_paginator(response_data=news,
+                                                            page=param_serializer.validated_data.get("page"),
+                                                            page_size=param_serializer.validated_data.get("page_size"),
+                                                            context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(
+        operation_summary="News detail",
+        operation_description="News detail",
+        responses={200: NewsSerializer()},
+        tags=["News"]
+    )
+    def news_detail(self, request, pk):
+        news = News.objects.filter(id=pk, is_active=True).first()
+        if not news:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND)
+        
+        serializer = NewsSerializer(news, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
+
+    
