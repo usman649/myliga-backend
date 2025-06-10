@@ -100,7 +100,7 @@ class ClubRating(BaseModel):
 
 class UserToClubRequest(BaseModel):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="requested_user", verbose_name="Пользователь")
-    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="requested_club", verbose_name="Клуб")
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="club_requested", verbose_name="Клуб")
     status = models.CharField(choices=REQUEST_CHOICES, default="pending", verbose_name="Статус")
 
     def __str__(self):
@@ -115,8 +115,8 @@ class UserToClubRequest(BaseModel):
         )
 
 
-class ClubToChempionshipRequest(BaseModel):
-    club = models.ForeignKey(Club, on_delete=models.CaseCADE, related_name="requested_club", verbose_name="Клуб")
+class ClubToChampionshipRequest(BaseModel):
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="requested_club", verbose_name="Клуб")
     championship = models.ForeignKey(Championship, on_delete=models.CASCADE, related_name="requested_championship", verbose_name="Чемпионат")
     status = models.CharField(choices=REQUEST_CHOICES, default="pending", verbose_name="Статус")
 

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Championship, Club, Match, ClubRating, UserToClubRequest, ClubToChempionshipRequest
+from .models import Championship, Club, Match, ClubRating, UserToClubRequest, ClubToChampionshipRequest
 
 @admin.register(Championship)
 class ChampionshipAdmin(admin.ModelAdmin):
@@ -35,7 +35,7 @@ class UserToClubRequestAdmin(admin.ModelAdmin):
     search_fields = ("user__username", "club__name")
     list_filter = ("status",)
 
-@admin.register(ClubToChempionshipRequest)
+@admin.register(ClubToChampionshipRequest)
 class ClubToChempionshipRequestAdmin(admin.ModelAdmin):
     list_display = ("id", "club", "championship", "status")
     list_display_links = ("id", "club", "championship")
