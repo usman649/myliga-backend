@@ -20,13 +20,14 @@ class User(BaseModel):
     first_name = models.CharField(max_length=255, verbose_name="Имя")
     last_name = models.CharField(max_length=255, verbose_name="Фамилия")
     phone_number = models.CharField(max_length=14, validators=[validate_number], verbose_name="Номер телефона")
+    password = models.CharField(verbose_name="Пароль")
     email = models.EmailField(verbose_name="Электронная почта", blank=True, null=True)
     image = models.ImageField(upload_to="users/", blank=True, null=True, verbose_name="Изображение")
     town = models.CharField(max_length=255, blank=True, null=True, verbose_name="Город")
     birth_date = models.DateField(blank=True, null=True, verbose_name="Дата рождения")
     field_position = models.CharField(choices=FIELD_POSITIONS_CHOICES, verbose_name="Позиция на поле", blank=True, null=True)
     role = models.CharField(choices=USER_ROLE_CHOICES, verbose_name="Роль", default="player")
-    is_active = models.BooleanField(default=True, verbose_name="Активен")
+    is_verified = models.BooleanField(default=False, verbose_name="Проверен")
 
     def __str__(self):
         return self.first_name + " " + self.last_name
