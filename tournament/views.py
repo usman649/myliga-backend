@@ -9,8 +9,9 @@ from exceptions.error_messages import ErrorCodes
 from .serializers import ClubSerializer, ClubDetailSerializer
 from .models import Club
 from drf_yasg import openapi
-from base.serializers import PaginationSerializer
+from .serializers import ClubsParamSerializer
 from .paginations.get_clubs import get_clubs_paginator
+from django.db.models import Q
 
 
 class ChampionshipViewSet(ViewSet):
@@ -39,16 +40,32 @@ class ClubViewSet(ViewSet):
                 name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
             openapi.Parameter(
                 name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='q', in_=openapi.IN_QUERY, description='Search query', type=openapi.TYPE_STRING),
+            openapi.Parameter(
+                name='rating', in_=openapi.IN_QUERY, description='Club rating', type=openapi.TYPE_NUMBER),
+            openapi.Parameter(
+                name='region', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_STRING),
         ],
         responses={200: ClubSerializer(many=True)},
         tags=["Club"]
     )
     def list_clubs(self, request):
-        param_serializer = PaginationSerializer(data=request.query_params, context={"request": request})
+        param_serializer = ClubsParamSerializer(data=request.query_params, context={"request": request})
         if not param_serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
         
-        clubs = Club.objects.all()
+        filters = Q()
+        if param_serializer.validated_data.get("q"):
+            filters &= Q(name__icontains=param_serializer.validated_data.get("q"))
+
+        if param_serializer.validated_data.get("rating"):
+            filters &= Q(rating=param_serializer.validated_data.get("rating"))
+
+        if param_serializer.validated_data.get("region"):
+            filters &= Q(region__name__icontains=param_serializer.validated_data.get("region"))
+
+        clubs = Club.objects.filter(filters)
         return Response(data={"result": get_clubs_paginator(response_data=clubs,
                                                             page=param_serializer.validated_data.get("page"),
                                                             page_size=param_serializer.validated_data.get("page_size"),

@@ -1,6 +1,9 @@
 from rest_framework import serializers
 from .models import Championship, Club, ClubRating, Match, UserToClubRequest, ClubToChampionshipRequest
 from authentication.serializers import UserSerializer
+from base.serializers import PaginationSerializer
+from exceptions.error_exceptions import CustomApiException
+from exceptions.error_messages import ErrorCodes
 
 class ChampionshipSerializer(serializers.ModelSerializer):
     class Meta:
@@ -115,3 +118,22 @@ class ClubToChampionshipRequestSerializer(serializers.ModelSerializer):
             'championship',
             'status'
         )
+
+class ClubsParamSerializer(PaginationSerializer):
+    q = serializers.CharField(
+        required=False,
+    )
+    rating = serializers.FloatField(
+        required=False,
+        allow_null=False
+    )
+    region = serializers.CharField(
+        required=False,
+        allow_blank=False
+    )
+
+    def validate(self, attrs):
+        super().validate(attrs)
+        if attrs.get('rating') is not None and attrs['rating'] < 0:
+            raise CustomApiException(ErrorCodes.INVALID_INPUT, message="Raating must be a positive number")
+        return attrs
