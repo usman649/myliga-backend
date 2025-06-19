@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Championship, Club, ClubRating, Match, UserToClubRequest, ClubToChempionshipRequest
+from .models import Championship, Club, ClubRating, Match, UserToClubRequest, ClubToChampionshipRequest
 from authentication.serializers import UserSerializer
 
 class ChampionshipSerializer(serializers.ModelSerializer):
@@ -20,6 +20,20 @@ class ChampionshipSerializer(serializers.ModelSerializer):
         )
 
 class ClubSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Club
+        fields = (
+            'id',
+            'name',
+            'town',
+            'region',
+            'logo',
+            'short_description',
+            'rating',
+        )
+
+class ClubDetailSerializer(serializers.ModelSerializer):
     members = UserSerializer(many=True, read_only=True)
 
     class Meta:
@@ -31,7 +45,8 @@ class ClubSerializer(serializers.ModelSerializer):
             'region',
             'logo',
             'description',
-            'members',
+            'rating',
+            'members'
         )
 
 class MatchSerializer(serializers.ModelSerializer):
@@ -93,7 +108,7 @@ class ClubToChampionshipRequestSerializer(serializers.ModelSerializer):
     championship = ChampionshipSerializer(read_only=True)
 
     class Meta:
-        model = ClubToChempionshipRequest
+        model = ClubToChampionshipRequest
         fields = (
             'id',
             'club',
