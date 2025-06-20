@@ -3,7 +3,7 @@ project_name = 'champ-planner-backend'
 wsgi_app = "config.wsgi:application"
 loglevel = 'debug'
 workers = 1
-bind = '0.0.0.0:8001'
+bind = '0.0.0.0:8020'
 reload = False
 accesslog = errorlog = f'/var/log/gunicorn/{project_name}-dev.log'
 capture_output = True
