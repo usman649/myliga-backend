@@ -6,7 +6,7 @@ from drf_yasg.utils import swagger_auto_schema
 from .serializers import ChampionshipSerializer
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
-from .serializers import ClubSerializer, ClubDetailSerializer
+from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer
 from .models import Club
 from drf_yasg import openapi
 from .serializers import ClubsParamSerializer
@@ -85,3 +85,17 @@ class ClubViewSet(ViewSet):
         serializer = ClubDetailSerializer(club, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
+    @swagger_auto_schema(
+        operation_summary="Create club",
+        operation_description="Create club",
+        request_body=ClubCreateSerializer(),
+        responses={201: ClubSerializer()},
+        tags=["Club"]
+    )
+    def create_club(self, request):
+        serializer = ClubCreateSerializer(data=request.data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)

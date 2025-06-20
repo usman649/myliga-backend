@@ -36,6 +36,19 @@ class ClubSerializer(serializers.ModelSerializer):
             'rating',
         )
 
+class ClubCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Club
+        fields = (
+            "id",
+            "name",
+            "town",
+            "region",
+            "logo",
+            "short_description",
+            "description"
+        )
+
 class ClubDetailSerializer(serializers.ModelSerializer):
     members = UserSerializer(many=True, read_only=True)
 
