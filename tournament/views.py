@@ -6,30 +6,34 @@ from drf_yasg.utils import swagger_auto_schema
 from .serializers import ChampionshipSerializer
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
-from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer
 from .models import Club
 from drf_yasg import openapi
 from .serializers import ClubsParamSerializer
 from .paginations.get_clubs import get_clubs_paginator
 from .paginations.get_championships import get_championships_paginator
 from django.db.models import Q
+from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
+    ChapmionshipCreateSerializer
 
 
 class ChampionshipViewSet(ViewSet):
     @swagger_auto_schema(
             operation_summary="Create championship",
             operation_description="Create championship",
-            request_body=ChampionshipSerializer(),
+            request_body=ChapmionshipCreateSerializer(),
             responses={201: ChampionshipSerializer()},
             tags=["Championship"]
     )
     def create_championship(self, request):
-        serializer = ChampionshipSerializer(data=request.data, context={'request': request})
+        data = request.data
+        data["organizer"] = request.user.id
+        serializer = ChapmionshipCreateSerializer(data=data, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
 
         serializer.save()
-        return Response(data={"result": serializer.data}, status=status.HTTP_201_CREATED)
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+
     
     @swagger_auto_schema(
         operation_summary="Championships list",

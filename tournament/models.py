@@ -27,7 +27,7 @@ class Championship(BaseModel):
     organizer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="championships", verbose_name="Организатор")
 
     region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="tournament_region", verbose_name="Регион")
-    town = models.ForeignKey(Town, on_delete=models.CASCADE, related_name="tournament_town", verbose_name="Город")
+    town = models.ForeignKey(Town, on_delete=models.CASCADE, blank=True, null=True, related_name="tournament_town", verbose_name="Город")
     
     name = models.CharField(max_length=255, verbose_name="Название турнира")
     description = RichTextUploadingField(blank=True, null=True, verbose_name="Описание турнира")

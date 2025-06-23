@@ -17,6 +17,21 @@ class ChampionshipSerializer(serializers.ModelSerializer):
             'status'
         )
 
+class ChapmionshipCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Championship
+        fields = (
+            "id",
+            "organizer",
+            "region",
+            "town",
+            "name",
+            "description",
+            "participants_quantity",
+            "championship_format",
+            "start_date",
+            "end_date",
+        )
 
 class ChampionshipDetailSerializer(serializers.ModelSerializer):
     organizer = UserSerializer(read_only=True)
