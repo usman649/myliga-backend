@@ -4,8 +4,23 @@ from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
+from .models import TOURNAMENT_STATUS_CHOICES
 
 class ChampionshipSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Championship
+        fields = (
+            'id',
+            'region',
+            'town',
+            'name',
+            'status'
+        )
+
+
+class ChampionshipDetailSerializer(serializers.ModelSerializer):
+    organizer = UserSerializer(read_only=True)
+
     class Meta:
         model = Championship
         fields = (
@@ -19,8 +34,22 @@ class ChampionshipSerializer(serializers.ModelSerializer):
             'participants_quantity',
             'championship_format',
             'start_date',
-            'end_date'
+            'end_date',
+            'status'
         )
+
+class ChampionshipsParamSerializer(PaginationSerializer):
+    q = serializers.CharField(
+        required=False,
+    )
+    region = serializers.CharField(
+        required=False,
+        allow_blank=False
+    )
+    status = serializers.ChoiceField(
+        choices=TOURNAMENT_STATUS_CHOICES,
+        required=False
+    )
 
 class ClubSerializer(serializers.ModelSerializer):
 

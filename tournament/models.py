@@ -16,6 +16,13 @@ REQUEST_CHOICES = (
     ("rejected", "Rejected"),
 )
 
+TOURNAMENT_STATUS_CHOICES = (
+    ("pending", "Pending"),
+    ("active", "Active"),
+    ("completed", "Completed"),
+    ("cancelled", "Cancelled"),
+)
+
 class Championship(BaseModel):
     organizer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="championships", verbose_name="Организатор")
 
@@ -29,6 +36,7 @@ class Championship(BaseModel):
     championship_format = models.CharField(choices=TOURNAMENT_FORMAT_CHOICES, default="group", verbose_name="Формат чемпионата")
     start_date = models.DateField(verbose_name="Дата начала")
     end_date = models.DateField(verbose_name="Дата окончания")
+    status = models.CharField(choices=TOURNAMENT_STATUS_CHOICES, default="panding", verbose_name="Статус чемпионата")
 
     def __str__(self):
         return self.name

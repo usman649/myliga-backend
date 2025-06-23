@@ -6,11 +6,12 @@ from drf_yasg.utils import swagger_auto_schema
 from .serializers import ChampionshipSerializer
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
-from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer
+from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer
 from .models import Club
 from drf_yasg import openapi
 from .serializers import ClubsParamSerializer
 from .paginations.get_clubs import get_clubs_paginator
+from .paginations.get_championships import get_championships_paginator
 from django.db.models import Q
 
 
@@ -29,6 +30,59 @@ class ChampionshipViewSet(ViewSet):
 
         serializer.save()
         return Response(data={"result": serializer.data}, status=status.HTTP_201_CREATED)
+    
+    @swagger_auto_schema(
+        operation_summary="Championships list",
+        operation_description="Championships list",
+        manual_parameters=[
+            openapi.Parameter(
+                name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='q', in_=openapi.IN_QUERY, description='Search query', type=openapi.TYPE_STRING),
+            openapi.Parameter(
+                name='region', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_STRING),
+            openapi.Parameter(
+                name='status', in_=openapi.IN_QUERY, description='Status', type=openapi.TYPE_STRING),
+        ],
+        responses={200: ChampionshipSerializer(many=True)},
+        tags=["Championship"]
+    )
+    def list_championships(self, request):
+        param_serializer = ChampionshipsParamSerializer(data=request.query_params, context={"request": request})
+        if not param_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
+        
+        filters = Q()
+        if param_serializer.validated_data.get("q"):
+            filters &= Q(name__icontains=param_serializer.validated_data.get("q"))
+
+        if param_serializer.validated_data.get("region"):
+            filters &= Q(region__name__icontains=param_serializer.validated_data.get("region"))
+
+        if param_serializer.validated_data.get("status"):
+            filters &= Q(status=param_serializer.validated_data.get("status"))
+
+        championships = Championship.objects.filter(filters)
+        return Response(data={"result": get_championships_paginator(response_data=championships,
+                                                            page=param_serializer.validated_data.get("page"),
+                                                            page_size=param_serializer.validated_data.get("page_size"),
+                                                            context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
+        operation_summary="Championship details",
+        operation_description="Championship details",
+        responses={200: ChampionshipDetailSerializer()},
+        tags=["Championship"]
+    )
+    def championship_details(self, request, pk):
+        championship = Championship.objects.filter(id=pk).first()
+        if not championship:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Championship not found")
+        
+        serializer = ChampionshipDetailSerializer(championship, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
 
 class ClubViewSet(ViewSet):
