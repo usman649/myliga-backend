@@ -10,8 +10,12 @@ from .models import Club
 from drf_yasg import openapi
 from .serializers import ClubsParamSerializer
 from .paginations.get_clubs import get_clubs_paginator
+from .paginations.get_members import get_members_paginator
 from .paginations.get_championships import get_championships_paginator
 from django.db.models import Q
+from authentication.models import User
+from authentication.serializers import UserSerializer
+from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChapmionshipCreateSerializer
 
@@ -90,6 +94,29 @@ class ChampionshipViewSet(ViewSet):
     
 
 class ClubViewSet(ViewSet):
+    @swagger_auto_schema(
+            operation_summary="Club memebers",
+            operation_description="Club members",
+            manual_parameters=[
+            openapi.Parameter(
+                name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+            ],
+            responses={200: UserSerializer(many=True)},
+            tags=["Club"]
+    )
+    def club_members(self, request, pk):
+        params = request.query_params
+        param_serializer = PaginationSerializer(data=params, context={"request": request})
+        if not param_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
+        
+        members = User.objects.filter(club_members__id=pk)
+        return Response(data={"result": get_members_paginator(response_data=members, 
+                                                              page=param_serializer.validated_data.get("page"),
+                                                              page_size=param_serializer.validated_data.get("page_size"),
+                                                              context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
     @swagger_auto_schema(
         operation_summary="Clubs list",
         operation_description="Clubs list",

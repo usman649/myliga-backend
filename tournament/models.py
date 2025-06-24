@@ -47,7 +47,7 @@ class Championship(BaseModel):
         ordering = ("-created_at",)
 
 class Club(BaseModel):
-    members = models.ManyToManyField(User, related_name="clubs", blank=True, verbose_name="Члены клуба")
+    members = models.ManyToManyField(User, related_name="club_members", blank=True, verbose_name="Члены клуба")
     region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="club_region", verbose_name="Регион")
     town = models.ForeignKey(Town, on_delete=models.CASCADE, related_name="club_town", verbose_name="Город")
 
