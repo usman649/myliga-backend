@@ -71,3 +71,16 @@ class Notification(BaseModel):
         verbose_name = "Уведомление"
         verbose_name_plural = "Уведомления"
         ordering = ("-created_at",)
+
+
+class Logo(BaseModel):
+    image = models.ImageField(upload_to="logo/", verbose_name="Логотип")
+    is_active = models.BooleanField(default=True, verbose_name="Активно")
+
+    def __str__(self):
+        return str(self.id)
+    
+    class Meta:
+        verbose_name = "Логотип"
+        verbose_name_plural = "Логотипы"
+        ordering = ("-created_at",)

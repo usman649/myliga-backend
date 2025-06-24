@@ -1,6 +1,6 @@
 from rest_framework.viewsets import ViewSet
-from .serializers import RegionSerializer, TownSerializer, NewsSerializer, EventSerializer, PaginationSerializer
-from .models import Region, Town, News, Event
+from .serializers import RegionSerializer, TownSerializer, NewsSerializer, EventSerializer, PaginationSerializer, LogoSerializer
+from .models import Region, Town, News, Event, Logo
 from rest_framework.response import Response
 from rest_framework import status
 from exceptions.error_exceptions import CustomApiException
@@ -46,6 +46,22 @@ class NewsViewSet(ViewSet):
         
         serializer = NewsSerializer(news, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
+
+class BaseViewSet(ViewSet):
+    @swagger_auto_schema(
+        operation_summary="Logo list",
+        operation_description="Logo list",
+        responses={200: LogoSerializer(many=True)},
+        tags=["Logo"]
+    )
+    def list_logo(self, request):
+        logos = Logo.objects.filter(is_active=True)
+        serializer = LogoSerializer(logos, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+
+
+
     
 
     

@@ -2,6 +2,16 @@ from rest_framework import serializers
 from .models import Region, Town, News, Event, Notification
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
+from .models import Logo
+
+
+class LogoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Logo
+        fields = (
+            'id',
+            'image',
+        )
 
 class RegionSerializer(serializers.ModelSerializer):
     class Meta:
