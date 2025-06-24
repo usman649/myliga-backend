@@ -127,8 +127,12 @@ class MatchSerializer(serializers.ModelSerializer):
             'home_team_score',
             'away_team_score',
             'yellow_card_players',
-            'red_card_players'
+            'red_card_players',
+            'is_completed'
         )
+
+class MatchParamSerializer(PaginationSerializer):
+    status = serializers.BooleanField(required=False)
 
 class ClubRatingSerializer(serializers.ModelSerializer):
     club = ClubSerializer(read_only=True)

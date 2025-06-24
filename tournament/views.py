@@ -1,23 +1,23 @@
 from rest_framework.viewsets import ViewSet
 from rest_framework import status
 from rest_framework.response import Response
-from .models import Championship
+from .models import Championship, Match, Club
 from drf_yasg.utils import swagger_auto_schema
 from .serializers import ChampionshipSerializer
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
-from .models import Club
 from drf_yasg import openapi
 from .serializers import ClubsParamSerializer
 from .paginations.get_clubs import get_clubs_paginator
 from .paginations.get_members import get_members_paginator
 from .paginations.get_championships import get_championships_paginator
+from .paginations.get_matches import get_matches_paginator
 from django.db.models import Q
 from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer
+    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -94,6 +94,36 @@ class ChampionshipViewSet(ViewSet):
     
 
 class ClubViewSet(ViewSet):
+    @swagger_auto_schema(
+            operation_summary="Club matches",
+            operation_description="Club matches",
+            manual_parameters=[
+            openapi.Parameter(
+                name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='status', in_=openapi.IN_QUERY, description='Match status', type=openapi.TYPE_BOOLEAN),
+            ],
+            responses={200: MatchSerializer(many=True)},
+            tags=["Club"]
+    )
+    def club_matches(self, request, pk):
+        params = request.query_params
+        param_serializer = MatchParamSerializer(data=params, context={"request": request})
+        if not param_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
+        
+        filters = Q()
+        if param_serializer.validated_data.get("status"):
+            filters &= Q(is_completed=param_serializer.validated_data.get("status"))
+        
+        matches = Match.objects.filter(Q(home_club_id=pk) | Q(away_club_id=pk), filters)
+        return Response(data={"result": get_matches_paginator(response_data=matches, 
+                                                              page=param_serializer.validated_data.get("page"),
+                                                              page_size=param_serializer.validated_data.get("page_size"),
+                                                              context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
+    
     @swagger_auto_schema(
             operation_summary="Club memebers",
             operation_description="Club members",

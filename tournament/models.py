@@ -77,6 +77,7 @@ class Match(BaseModel):
     away_team_score = models.PositiveIntegerField(default=0, verbose_name="Счет гостевой команды")
     yellow_card_players = models.ManyToManyField(User, related_name="yellow_card_players", blank=True, verbose_name="Игроки с желтой карточкой")
     red_card_players = models.ManyToManyField(User, related_name="red_card_players", blank=True, verbose_name="Игроки с красной карточкой")
+    is_completed = models.BooleanField(default=False, verbose_name="Матч завершен")
 
     def __str__(self):
         return f"{self.home_club.name} vs {self.away_club.name}"
