@@ -53,6 +53,12 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
             'status'
         )
 
+class ClubChampionshipParamSerializer(PaginationSerializer):
+    status = serializers.ChoiceField(
+        choices=TOURNAMENT_STATUS_CHOICES,
+        required=False
+    )
+
 class ChampionshipsParamSerializer(PaginationSerializer):
     q = serializers.CharField(
         required=False,

@@ -17,10 +17,9 @@ REQUEST_CHOICES = (
 )
 
 TOURNAMENT_STATUS_CHOICES = (
-    ("pending", "Pending"),
-    ("active", "Active"),
-    ("completed", "Completed"),
-    ("cancelled", "Cancelled"),
+    ("in_process", "In Process"),
+    ("upcoming", "Upcoming"),
+    ("completed", "Completed")
 )
 
 class Championship(BaseModel):
@@ -48,6 +47,7 @@ class Championship(BaseModel):
 
 class Club(BaseModel):
     members = models.ManyToManyField(User, related_name="club_members", blank=True, verbose_name="Члены клуба")
+    championships = models.ManyToManyField(Championship, related_name="club_championships", blank=True, verbose_name="Чемпионаты")
     region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="club_region", verbose_name="Регион")
     town = models.ForeignKey(Town, on_delete=models.CASCADE, related_name="club_town", verbose_name="Город")
 

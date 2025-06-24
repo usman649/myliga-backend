@@ -17,7 +17,7 @@ from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer
+    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -94,6 +94,36 @@ class ChampionshipViewSet(ViewSet):
     
 
 class ClubViewSet(ViewSet):
+    @swagger_auto_schema(
+            operation_summary="Club championships",
+            operation_description="Club championships",
+            manual_parameters=[
+            openapi.Parameter(
+                name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='status', in_=openapi.IN_QUERY, description='Match status', type=openapi.TYPE_STRING),
+            ],
+            responses={200: ChampionshipSerializer(many=True)},
+            tags=["Club"]
+    )
+    def club_championships(self, request, pk):
+        params = request.query_params
+        param_serializer = ClubChampionshipParamSerializer(data=params, context={"request": request})
+        if not param_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
+        
+        filters = Q()
+        if param_serializer.validated_data.get("status"):
+            filters &= Q(status=param_serializer.validated_data.get("status"))
+        
+        chamionships = Championship.objects.filter(filters, club_championships__id=pk)
+        return Response(data={"result": get_championships_paginator(response_data=chamionships, 
+                                                                    page=param_serializer.validated_data.get("page"),
+                                                                    page_size=param_serializer.validated_data.get("page_size"),
+                                                                    context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
+
     @swagger_auto_schema(
             operation_summary="Club matches",
             operation_description="Club matches",
