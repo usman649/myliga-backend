@@ -9,4 +9,5 @@ urlpatterns = [
     path("clubs/<int:pk>/members/", ClubViewSet.as_view({"get": "club_members"}), name="club_members"),
     path("clubs/<int:pk>/matches/", ClubViewSet.as_view({"get": "club_matches"}), name="club_matches"),
     path("clubs/<int:pk>/championships/", ClubViewSet.as_view({"get": "club_championships"}), name="club_championships"),
+    path("clubs/my/", ClubViewSet.as_view({"get": "my_clubs"}), name="my_clubs"),
 ]
