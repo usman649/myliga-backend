@@ -1,4 +1,4 @@
-from tournament.serializers import MatchSerializer
+from tournament.serializers import ClubMatchSerializer
 from django.core.paginator import Paginator
 from django.db.models import Count
 
@@ -16,6 +16,6 @@ def get_matches_paginator(context: dict, response_data ,page: int, page_size: in
         "first": not matches_page.has_previous(),
         "last": not matches_page.has_next(),
         "empty": total_count == 0,
-        "content": MatchSerializer(matches_page, many=True, context=context).data,
+        "content": ClubMatchSerializer(matches_page, many=True, context=context).data,
     }
     return responses
