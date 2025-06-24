@@ -17,7 +17,7 @@ from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer
+    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -159,7 +159,7 @@ class ClubViewSet(ViewSet):
             openapi.Parameter(
                 name='status', in_=openapi.IN_QUERY, description='Match status', type=openapi.TYPE_BOOLEAN),
             ],
-            responses={200: MatchSerializer(many=True)},
+            responses={200: ClubMatchSerializer(many=True)},
             tags=["Club"]
     )
     def club_matches(self, request, pk):

@@ -137,6 +137,20 @@ class MatchSerializer(serializers.ModelSerializer):
             'is_completed'
         )
 
+class ClubMatchSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Match
+        fields = (
+            'id',
+            'home_club',
+            'away_club',
+            'championship',
+            'match_date',
+            'home_team_score',
+            'away_team_score',
+            'is_completed'
+        )
+
 class MatchParamSerializer(PaginationSerializer):
     status = serializers.BooleanField(required=False)
 
