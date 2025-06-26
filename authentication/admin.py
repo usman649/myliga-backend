@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import User
+from .models import User, OTP
 from django.contrib.auth.hashers import make_password
 
 @admin.register(User)
@@ -14,3 +14,12 @@ class UserAdmin(admin.ModelAdmin):
         if password and not change or form.initial['password'] != password:
             obj.password = make_password(password)
         super().save_model(request, obj, form, change)
+
+@admin.register(OTP)
+class OTPAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "otp_code", "expire_at", "count_attempts")
+    list_display_links = ("id", "user")
+    list_filter = ("expire_at", "count_attempts")
+    
+    def has_add_permission(self, request):
+        return False

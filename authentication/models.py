@@ -1,6 +1,7 @@
 from django.db import models
 from .utils import validate_number
 from abstract_model.base_model import BaseModel
+import uuid
 
 FIELD_POSITIONS_CHOICES = (
     ("goalkeeper", "Goalkeeper"),
@@ -36,6 +37,19 @@ class User(BaseModel):
         verbose_name = "Пользователь"
         verbose_name_plural = "Пользователи"
         ordering = ("-created_at",)
-        unique_together = (
-            ("phone_number", "email")
-        )
+        
+
+class OTP(BaseModel):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Пользователь")
+    resend = models.BooleanField(default=False, verbose_name="Переотправить")
+    otp_code = models.IntegerField(verbose_name="ОТП код")
+    otp_key = models.CharField(default=uuid.uuid4, max_length=250, editable=False, unique=True, verbose_name="ОТП ключ")
+    count_attempts = models.IntegerField(default=0, verbose_name="Количество попыток")
+    expire_at = models.DateTimeField(blank=True, null=True, verbose_name="Истекает в")
+
+    def __str__(self):
+        return self.user.phone_number
+
+    class Meta:
+        verbose_name = "ОТП"
+        verbose_name_plural = "ОТП"

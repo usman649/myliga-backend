@@ -22,6 +22,30 @@ from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSeriali
 
 class ChampionshipViewSet(ViewSet):
     @swagger_auto_schema(
+            operation_summary="My championships",
+            operation_description="My championships",
+            manual_parameters=[
+                openapi.Parameter(
+                    name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
+                openapi.Parameter(
+                    name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+            ],
+            responses={200: ChampionshipSerializer(many=True)},
+            tags=["Championship"]
+    )
+    def my_championships(self, request):
+        params = request.query_params
+        param_serializer = PaginationSerializer(data=params, context={"request": request})
+        if not param_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
+        
+        championships = Championship.objects.filter(organizer=request.user.id)
+        return Response(data={"result": get_championships_paginator(response_data=championships,
+                                                                    page=param_serializer.validated_data.get("page"),
+                                                                    page_size=param_serializer.validated_data.get("page_size"),
+                                                                    context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(
             operation_summary="Create championship",
             operation_description="Create championship",
             request_body=ChapmionshipCreateSerializer(),
