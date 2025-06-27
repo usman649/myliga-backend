@@ -2,10 +2,11 @@ from rest_framework import serializers
 from .models import User
 from .utils import validate_number
 from django.contrib.auth.hashers import make_password
+
+class NewOtpSerializer(serializers.Serializer):
+    telegram_id = serializers.IntegerField(required=True)
 class LoginSerializer(serializers.Serializer):
-    email = serializers.EmailField(required=False)
-    phone_number = serializers.CharField(max_length=14, required=False, validators=[validate_number])
-    password = serializers.CharField(max_length=30, required=True)
+    otp_code = serializers.IntegerField(required=True)
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -27,9 +28,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             "id",
+            "telegram_id",
             "full_name",
             "phone_number",
-            "email",
         )
 
     def create(self, validated_data):

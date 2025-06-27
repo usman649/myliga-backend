@@ -3,7 +3,7 @@ from rest_framework.viewsets import ViewSet
 from rest_framework.response import Response
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer, OTPVerifySerializer
+from .serializers import LoginSerializer, RegisterSerializer, UserSerializer, OTPVerifySerializer, NewOtpSerializer
 from .utils import otp_code_generator
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
@@ -18,6 +18,30 @@ from utils.send_notification import send_notification
 
 class AuthViewSet(ViewSet):
     @swagger_auto_schema(
+            operation_summary="Get new OTP code",
+            operation_description="Get new OTP code",
+            request_body=NewOtpSerializer(),
+            responses={201: openapi.Response("OTP code sent")},
+            tags=["Auth"]
+    )
+    def get_new_otp(self, request):
+        serializer = NewOtpSerializer(data=request.data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+
+        user = User.objects.filter(telegram_id=serializer.validated_data.get("telegram_id")).first()
+        if not user:
+            raise CustomApiException(error_code=ErrorCodes.USER_DOES_NOT_EXIST)
+
+        otp = OTP.objects.create(
+            user=user,
+            otp_code=otp_code_generator(),
+            expire_at=datetime.now() + timedelta(minutes=5)
+        )
+
+        return Response(data={"result": otp.otp_code, "ok": True}, status=status.HTTP_201_CREATED)
+
+    @swagger_auto_schema(
         operation_summary="User login",
         operation_description="User login",
         request_body=LoginSerializer(),
@@ -29,13 +53,16 @@ class AuthViewSet(ViewSet):
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
         
-        user = User.objects.filter(Q(email=serializer.validated_data.get("email")) | Q(
-            phone_number=serializer.validated_data.get("phone_number"))).first()
+        otp = OTP.objects.filter(otp_code=serializer.validated_data.get("otp_code")).first()
+        if not otp: 
+            raise CustomApiException(error_code=ErrorCodes.OTP_NOT_FOUND)
+        
+        if otp.is_used is True or otp.expire_at < datetime.now():
+            raise CustomApiException(error_code=ErrorCodes.OTP_EXPIRED)
+        
+        user = User.objects.filter(id=otp.user.id).first()
         if not user:
             raise CustomApiException(error_code=ErrorCodes.USER_DOES_NOT_EXIST)
-        
-        if check_password(serializer.validated_data.get("password"), user.password) is False:
-            raise CustomApiException(error_code=ErrorCodes.INCORRECT_PASSWORD)
         
         refresh = RefreshToken.for_user(user)
         access_token = refresh.access_token
@@ -95,6 +122,7 @@ class AuthViewSet(ViewSet):
         user = User.objects.create(
             full_name=serializer.validated_data.get("full_name"),
             phone_number=serializer.validated_data.get("phone_number"),
+            telegram_id=serializer.validated_data.get("telegram_id")
         )
 
         otp = OTP.objects.create(
