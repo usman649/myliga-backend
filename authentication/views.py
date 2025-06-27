@@ -32,14 +32,21 @@ class AuthViewSet(ViewSet):
         user = User.objects.filter(telegram_id=serializer.validated_data.get("telegram_id")).first()
         if not user:
             raise CustomApiException(error_code=ErrorCodes.USER_DOES_NOT_EXIST)
+        
+        otp = OTP.objects.filter(user_id=user.id).last()
+        if otp and otp.is_used is False and otp.expire_at > datetime.now():
+            raise CustomApiException(error_code=ErrorCodes.OTP_NOT_EXPIRED)
+                
+        if otp:
+            otp.delete()
 
-        otp = OTP.objects.create(
+        otp_create = OTP.objects.create(
             user=user,
             otp_code=otp_code_generator(),
             expire_at=datetime.now() + timedelta(minutes=5)
         )
 
-        return Response(data={"result": otp.otp_code, "ok": True}, status=status.HTTP_201_CREATED)
+        return Response(data={"result": otp_create.otp_code, "ok": True}, status=status.HTTP_201_CREATED)
 
     @swagger_auto_schema(
         operation_summary="User login",
@@ -68,6 +75,7 @@ class AuthViewSet(ViewSet):
         access_token = refresh.access_token
         user.save()
 
+        otp.delete()
         return Response(data={"result": {"access_token": str(access_token), "refresh_token": str(refresh)}, "ok": True}, status=status.HTTP_200_OK)
     
     @swagger_auto_schema(
