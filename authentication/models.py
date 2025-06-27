@@ -18,17 +18,14 @@ USER_ROLE_CHOICES = (
 
 
 class User(BaseModel):
-    first_name = models.CharField(max_length=255, verbose_name="Имя")
-    last_name = models.CharField(max_length=255, verbose_name="Фамилия")
+    full_name = models.CharField(max_length=255, verbose_name="Полное имя", blank=True, null=True)
     phone_number = models.CharField(max_length=14, validators=[validate_number], verbose_name="Номер телефона")
-    password = models.CharField(verbose_name="Пароль")
     email = models.EmailField(verbose_name="Электронная почта", blank=True, null=True)
     image = models.ImageField(upload_to="users/", blank=True, null=True, verbose_name="Изображение")
     town = models.CharField(max_length=255, blank=True, null=True, verbose_name="Город")
     birth_date = models.DateField(blank=True, null=True, verbose_name="Дата рождения")
     field_position = models.CharField(choices=FIELD_POSITIONS_CHOICES, verbose_name="Позиция на поле", blank=True, null=True)
     role = models.CharField(choices=USER_ROLE_CHOICES, verbose_name="Роль", default="player")
-    is_verified = models.BooleanField(default=False, verbose_name="Проверен")
 
     def __str__(self):
         return self.first_name + " " + self.last_name
@@ -41,11 +38,9 @@ class User(BaseModel):
 
 class OTP(BaseModel):
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Пользователь")
-    resend = models.BooleanField(default=False, verbose_name="Переотправить")
     otp_code = models.IntegerField(verbose_name="ОТП код")
-    otp_key = models.CharField(default=uuid.uuid4, max_length=250, editable=False, unique=True, verbose_name="ОТП ключ")
-    count_attempts = models.IntegerField(default=0, verbose_name="Количество попыток")
-    expire_at = models.DateTimeField(blank=True, null=True, verbose_name="Истекает в")
+    expire_at = models.DateTimeField(verbose_name="Время истечения", blank=True, null=True)
+    is_used = models.BooleanField(default=False, verbose_name="Использован")
 
     def __str__(self):
         return self.user.phone_number

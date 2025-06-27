@@ -11,4 +11,4 @@ def validate_number(value):
 
 
 def otp_code_generator():
-    return random.randint(10000, 99999)
+    return random.randint(100000, 999999)

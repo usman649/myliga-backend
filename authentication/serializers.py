@@ -12,8 +12,7 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             'id',
-            'first_name',
-            'last_name',
+            'full_name',
             'phone_number',
             'email',
             'image',
@@ -28,15 +27,10 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             "id",
-            "first_name",
-            "last_name",
+            "full_name",
             "phone_number",
             "email",
-            "password"
         )
-        extra_kwargs = {
-            "password": {"write_only": True}
-        }
 
     def create(self, validated_data):
         validated_data["password"] = make_password(validated_data["password"])

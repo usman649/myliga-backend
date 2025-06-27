@@ -88,68 +88,24 @@ class AuthViewSet(ViewSet):
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
 
-        user = User.objects.filter(
-            Q(email=serializer.validated_data.get("email")) | Q(phone_number=serializer.validated_data.get("phone_number")),
-            is_verified=True).first()
+        user = User.objects.filter(phone_number=serializer.validated_data.get("phone_number")).first()
         if user:
             raise CustomApiException(error_code=ErrorCodes.ALREADY_EXISTS)
+        
+        user = User.objects.create(
+            full_name=serializer.validated_data.get("full_name"),
+            phone_number=serializer.validated_data.get("phone_number"),
+        )
 
-        user_none = User.objects.filter(
-            Q(email=serializer.validated_data.get("email")) | Q(phone_number=serializer.validated_data.get("phone_number")),
-            is_verified=False).first()
+        otp = OTP.objects.create(
+            user=user,
+            otp_code=otp_code_generator(),
+            expire_at=datetime.now() + timedelta(minutes=5)
+        )
 
-        if user_none is None:
-            user_save = serializer.save()
-            if user_save.id is None:
-                raise CustomApiException(error_code=ErrorCodes.USER_DOES_NOT_EXIST)
+        return Response(data={"result": otp.otp_code, "ok": True}, status=status.HTTP_201_CREATED)
 
-            otp_code = otp_code_generator()
-            otp = OTP.objects.create(user_id=user_save.id, otp_code=otp_code, resend=False)
-            otp.expire_at = otp.created_at + timedelta(minutes=1)
-            otp.save()
-            message = (
-                f' Project: Champ-planner \nuser: {user_save.id} \nphone_number: {user_save.phone_number}\ncode: {otp.otp_code} '
-                f'\notp_key: {otp.otp_key} '
-                f'\nReset: {otp.resend}'
-                f'\nexpires: {otp.expire_at}')
-            send_notification(message)
-            # fcm_token = FcmToken.objects.create(cusomer=customer_save, fcm_token=request.data.get("device_id", ""))
-            # fcm_token.save()
-            return Response(data={"result": {"otp_key": otp.otp_key}, "ok": True}, status=status.HTTP_201_CREATED)
-
-        serializer_user = UserSerializer(user_none, data=serializer.validated_data, partial=True,
-                                                 context={"request": request})
-        if not serializer_user.is_valid():
-            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer_user.errors)
-
-        serializer_user.save()
-        all_otp = OTP.objects.filter(user_id=user_none.id)
-        last_otp = all_otp.order_by("-created_at").first()
-        if len(all_otp) >= 3 and last_otp.created_at > datetime.now() - timedelta(hours=12):
-            raise CustomApiException(error_code=ErrorCodes.ATTEMPT_ALREADY_EXISTS,
-                                     time=last_otp.created_at + timedelta(hours=12))
-
-        if user_none.id is None:
-            raise CustomApiException(error_code=ErrorCodes.USER_DOES_NOT_EXIST)
-
-        otp_code = otp_code_generator()
-        otp = OTP.objects.create(user_id=user_none.id, otp_code=otp_code, resend=False)
-        otp.expire_at = otp.created_at + timedelta(minutes=1)
-        otp.save()
-
-        latest_otp = all_otp.order_by("-created_at").exclude(otp_key=otp.otp_key).first()
-        if latest_otp and latest_otp.created_at < datetime.now() - timedelta(hours=12) and len(all_otp) >= 2:
-            all_otp.exclude(otp_key=otp.otp_key).delete()
-
-        message = (
-            f' Project: Champ-planner \nuser: {user_none.id} \nphone_number: {user_none.phone_number}\ncode: {otp.otp_code} '
-            f'\notp_key: {otp.otp_key} '
-            f'\nReset: {otp.resend}'
-            f'\nexpires: {otp.expire_at}')
-        send_notification(message)
-        # fcm_token = FcmToken.objects.create(cusomer=customer_none, fcm_token=request.data.get("device_id", ""))
-        # fcm_token.save()
-        return Response(data={"result": {"otp_key": otp.otp_key}, 'ok': True}, status=status.HTTP_201_CREATED)
+        
     
 class OTPViewSet(ViewSet):
     @swagger_auto_schema(
