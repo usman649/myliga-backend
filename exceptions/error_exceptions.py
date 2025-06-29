@@ -12,7 +12,7 @@ class CustomApiException(APIException):
         self.detail = {
             'detail': detail_message,
             'ok': ok,
-            'result': '',
+            'result': None,
             'error_code': error_code.value,
         }
         if time:
