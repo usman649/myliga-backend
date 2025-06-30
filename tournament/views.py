@@ -17,7 +17,7 @@ from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer
+    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -61,6 +61,27 @@ class ChampionshipViewSet(ViewSet):
 
         serializer.save()
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+    
+    @swagger_auto_schema(
+            operation_summary="Update championship",
+            operation_description="Update championship",
+            request_body=ChampionshipUpdateSerializer(),
+            responses={202: ChampionshipUpdateSerializer()},
+            tags=["Championship"]
+    )
+    def update_championship(self, request, pk):
+        data=request.data
+        championship = Championship.objects.filter(id=pk, organizer_id=request.user.id).first()
+        if not championship:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND)
+        
+        serializer = ChampionshipUpdateSerializer(championship, data=data, partial=True, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
+
 
     
     @swagger_auto_schema(
