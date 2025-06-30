@@ -292,3 +292,15 @@ class ClubViewSet(ViewSet):
 
         serializer.save()
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+
+class MatchViewSet(ViewSet):
+    @swagger_auto_schema(
+        operation_summary="Nearby match",
+        operation_description="Nearby match",
+        responses={200: MatchSerializer()},
+        tags=["Match"]
+    )
+    def nearby_match(self, request):
+        match = Match.objects.filter(Q(home_club__members__id=request.user.id) | Q(away_club__members__id=request.user.id)).exclude(is_completed=True).order_by("match_date").first()
+        serializer = MatchSerializer(match, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
