@@ -57,7 +57,7 @@ class Group(BaseModel):
     class Meta:
         verbose_name = "Группа"
         verbose_name_plural = "Группы"
-        ordering = ("-created_at")
+        ordering = ("-created_at",)
 
 class Club(BaseModel):
     members = models.ManyToManyField(User, related_name="club_members", blank=True, verbose_name="Члены клуба")

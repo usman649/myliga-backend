@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from .models import Championship, Club, ClubRating, Match, UserToClubRequest, ClubToChampionshipRequest
 from authentication.serializers import UserSerializer
-from base.serializers import PaginationSerializer
+from base.serializers import PaginationSerializer, TownSerializer, RegionSerializer
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
 from .models import TOURNAMENT_STATUS_CHOICES
@@ -93,6 +93,8 @@ class ChampionshipsParamSerializer(PaginationSerializer):
     )
 
 class ClubSerializer(serializers.ModelSerializer):
+    town = TownSerializer(read_only=True)
+    region = RegionSerializer(read_only=True)
 
     class Meta:
         model = Club
@@ -121,6 +123,8 @@ class ClubCreateSerializer(serializers.ModelSerializer):
 
 class ClubDetailSerializer(serializers.ModelSerializer):
     members = UserSerializer(many=True, read_only=True)
+    town = TownSerializer(read_only=True)
+    region = RegionSerializer(read_only=True)
 
     class Meta:
         model = Club
