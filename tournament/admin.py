@@ -1,5 +1,10 @@
 from django.contrib import admin
-from .models import Championship, Club, Match, ClubRating, UserToClubRequest, ClubToChampionshipRequest
+from .models import Championship, Club, Match, ClubRating, UserToClubRequest, ClubToChampionshipRequest, Group
+
+@admin.register(Group)
+class GroupAdmin(admin.ModelAdmin):
+    list_display = ("id", "name")
+    list_display_links = ("id", "name")
 
 @admin.register(Championship)
 class ChampionshipAdmin(admin.ModelAdmin):

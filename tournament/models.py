@@ -47,11 +47,24 @@ class Championship(BaseModel):
         verbose_name_plural = "Чемпионаты"
         ordering = ("-created_at",)
 
+class Group(BaseModel):
+    championship = models.ForeignKey(Championship, on_delete=models.CASCADE, verbose_name="Чемпионат")
+    name = models.CharField(max_length=50, verbose_name="Название группы")
+
+    def __str__(self):
+        return self.name
+    
+    class Meta:
+        verbose_name = "Группа"
+        verbose_name_plural = "Группы"
+        ordering = ("-created_at")
+
 class Club(BaseModel):
     members = models.ManyToManyField(User, related_name="club_members", blank=True, verbose_name="Члены клуба")
     championships = models.ManyToManyField(Championship, related_name="club_championships", blank=True, verbose_name="Чемпионаты")
     region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="club_region", verbose_name="Регион")
     town = models.ForeignKey(Town, on_delete=models.CASCADE, related_name="club_town", verbose_name="Город")
+    group = models.ForeignKey(Group, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Группа")
 
     name = models.CharField(max_length=255, verbose_name="Название клуба")
     logo = models.ImageField(upload_to="clubs/", blank=True, null=True, verbose_name="Логотип клуба")
