@@ -4,6 +4,8 @@ from authentication.models import User
 from base.models import Region, Town
 from ckeditor.fields import RichTextField
 from ckeditor_uploader.fields import RichTextUploadingField
+from django.db import transaction
+
 
 TOURNAMENT_FORMAT_CHOICES = (
     ("group", "Group"),
@@ -92,6 +94,7 @@ class Match(BaseModel):
 class ClubRating(BaseModel):
     club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="ratings", verbose_name="Клуб")
     championship = models.ForeignKey(Championship, on_delete=models.CASCADE, related_name="ratings", verbose_name="Чемпионат")
+    position = models.PositiveIntegerField(default=0, verbose_name="Позиция", editable=False)
     points = models.PositiveIntegerField(default=0, verbose_name="Очки")
     matches_played = models.PositiveIntegerField(default=0, verbose_name="Проведенные матчи")
     wins = models.PositiveIntegerField(default=0, verbose_name="Победы")
@@ -103,6 +106,20 @@ class ClubRating(BaseModel):
 
     def __str__(self):
         return self.club.name
+    
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        self.update_positions()
+
+    def update_positions(self):
+        with transaction.atomic():
+            ratings = ClubRating.objects.filter(
+                championship=self.championship
+            ).order_by('-points', '-goal_difference', '-goals_scored', 'club__name')
+            for idx, rating in enumerate(ratings, start=1):
+                if rating.position != idx:
+                    rating.position = idx
+                    rating.save(update_fields=['position'])
     
     class Meta:
         verbose_name = "Рейтинг клуба"
@@ -141,3 +158,4 @@ class ClubToChampionshipRequest(BaseModel):
         unique_together = (
             ("club", "championship")
         )
+

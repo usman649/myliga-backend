@@ -1,7 +1,7 @@
 from rest_framework.viewsets import ViewSet
 from rest_framework import status
 from rest_framework.response import Response
-from .models import Championship, Match, Club
+from .models import Championship, Match, Club, ClubRating
 from drf_yasg.utils import swagger_auto_schema
 from .serializers import ChampionshipSerializer
 from exceptions.error_exceptions import CustomApiException
@@ -304,3 +304,4 @@ class MatchViewSet(ViewSet):
         match = Match.objects.filter(Q(home_club__members__id=request.user.id) | Q(away_club__members__id=request.user.id)).exclude(is_completed=True).order_by("match_date").first()
         serializer = MatchSerializer(match, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
