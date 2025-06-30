@@ -75,6 +75,7 @@ class ChampionshipViewSet(ViewSet):
                                                                     page=param_serializer.validated_data.get("page"),
                                                                     page_size=param_serializer.validated_data.get("page_size"),
                                                                     context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
+    
 
     @swagger_auto_schema(
             operation_summary="Create championship",
