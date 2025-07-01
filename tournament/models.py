@@ -116,29 +116,45 @@ class Match(BaseModel):
 class ClubRating(BaseModel):
     club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="club_ratings", verbose_name="Клуб")
     championship = models.ForeignKey(Championship, on_delete=models.CASCADE, related_name="championship_ratings", verbose_name="Чемпионат")
-    position = models.PositiveIntegerField(default=0, verbose_name="Позиция", editable=False)
-    points = models.PositiveIntegerField(default=0, verbose_name="Очки")
+    position = models.PositiveIntegerField(default=0,  editable=False, verbose_name="Позиция")
+    points = models.PositiveIntegerField(default=0, editable=False, verbose_name="Очки")
     matches_played = models.PositiveIntegerField(default=0, verbose_name="Проведенные матчи")
     wins = models.PositiveIntegerField(default=0, verbose_name="Победы")
     draws = models.PositiveIntegerField(default=0, verbose_name="Ничьи")
     losses = models.PositiveIntegerField(default=0, verbose_name="Поражения")
     goals_scored = models.PositiveIntegerField(default=0, verbose_name="Забитые голы")
     goals_conceded = models.PositiveIntegerField(default=0, verbose_name="Пропущенные голы")
-    goal_difference = models.IntegerField(default=0, verbose_name="Разница мячей", editable=False)
+    goal_difference = models.IntegerField(default=0, verbose_name="Разница мячей")
 
     def __str__(self):
         return self.club.name
     
     def save(self, *args, **kwargs):
+        # Calculate points and goal difference before saving
+        self.points = self.wins * 3 + self.draws
+        self.goal_difference = self.goals_scored - self.goals_conceded
         super().save(*args, **kwargs)
         self.update_positions()
 
     def update_positions(self):
         with transaction.atomic():
+            # Recalculate points and goal difference for all ratings in this championship
             ratings = ClubRating.objects.filter(
                 championship=self.championship
-            ).order_by('-points', '-goal_difference', '-goals_scored', 'club__name')
-            for idx, rating in enumerate(ratings, start=1):
+            )
+            for rating in ratings:
+                new_points = rating.wins * 3 + rating.draws
+                new_goal_diff = rating.goals_scored - rating.goals_conceded
+                if rating.points != new_points or rating.goal_difference != new_goal_diff:
+                    rating.points = new_points
+                    rating.goal_difference = new_goal_diff
+                    rating.save(update_fields=['points', 'goal_difference'])
+
+            # Now update positions based on recalculated points and goal difference
+            ordered_ratings = ratings.order_by(
+                '-points', '-goal_difference', '-goals_scored', 'club__name'
+            )
+            for idx, rating in enumerate(ordered_ratings, start=1):
                 if rating.position != idx:
                     rating.position = idx
                     rating.save(update_fields=['position'])

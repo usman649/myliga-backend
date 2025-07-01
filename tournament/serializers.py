@@ -7,6 +7,33 @@ from exceptions.error_messages import ErrorCodes
 from .models import TOURNAMENT_STATUS_CHOICES
 
 
+class ChampionshipClubTableSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Club
+        fields = (
+            "id",
+            "name",
+            "logo"
+        )
+
+class ChampionshipClubRatingTableSerializer(serializers.ModelSerializer):
+    club = ChampionshipClubTableSerializer(read_only=True)
+    class Meta:
+        model = ClubRating
+        fields = (
+            "id",
+            "club",
+            "position",
+            "points",
+            "matches_played",
+            "wins",
+            "draws",
+            "losses",
+            "goals_scored",
+            "goals_conceded",
+            "goal_difference"
+        )
+
 class ChampionshipClubSerializer(serializers.ModelSerializer):
 
     class Meta:

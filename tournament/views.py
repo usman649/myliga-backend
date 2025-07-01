@@ -18,7 +18,8 @@ from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, ChampionshipClubRatingSerializer
+    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
+    ChampionshipClubRatingTableSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -45,6 +46,18 @@ class ChampionshipViewSet(ViewSet):
                                                                     page=param_serializer.validated_data.get("page"),
                                                                     page_size=param_serializer.validated_data.get("page_size"),
                                                                     context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
+            operation_summary="Chapionship clubs table",
+            operation_description="Chapionship clubs table",
+            responses={200: ChampionshipClubRatingTableSerializer(many=True)},
+            tags=["Championship"]
+    )
+    def championship_clubs_table(self, request, pk):
+        championship_table = ClubRating.objects.filter(championship_id=pk)
+        serializer = ChampionshipClubRatingTableSerializer(championship_table, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+
 
     @swagger_auto_schema(
             operation_summary="Championship format",
