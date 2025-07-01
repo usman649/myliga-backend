@@ -130,7 +130,6 @@ class ClubRating(BaseModel):
         return self.club.name
     
     def save(self, *args, **kwargs):
-        # Calculate points and goal difference before saving
         self.points = self.wins * 3 + self.draws
         self.goal_difference = self.goals_scored - self.goals_conceded
         super().save(*args, **kwargs)
@@ -138,7 +137,6 @@ class ClubRating(BaseModel):
 
     def update_positions(self):
         with transaction.atomic():
-            # Recalculate points and goal difference for all ratings in this championship
             ratings = ClubRating.objects.filter(
                 championship=self.championship
             )
@@ -150,7 +148,6 @@ class ClubRating(BaseModel):
                     rating.goal_difference = new_goal_diff
                     rating.save(update_fields=['points', 'goal_difference'])
 
-            # Now update positions based on recalculated points and goal difference
             ordered_ratings = ratings.order_by(
                 '-points', '-goal_difference', '-goals_scored', 'club__name'
             )
@@ -170,7 +167,7 @@ class UserToClubRequest(BaseModel):
     status = models.CharField(choices=REQUEST_CHOICES, default="pending", verbose_name="Статус")
 
     def __str__(self):
-        return f"{self.user.first_name} {self.user.last_name} - {self.club.name}"
+        return f"{self.user.full_name} - {self.club.name}"
     
     class Meta:
         verbose_name = "Запрос на вступление в клуб"

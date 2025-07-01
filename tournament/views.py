@@ -1,7 +1,7 @@
 from rest_framework.viewsets import ViewSet
 from rest_framework import status
 from rest_framework.response import Response
-from .models import Championship, Match, Club, ClubRating, ChampionshipFormat
+from .models import Championship, Match, Club, ClubRating, ChampionshipFormat, UserToClubRequest, ClubToChampionshipRequest
 from drf_yasg.utils import swagger_auto_schema
 from .serializers import ChampionshipSerializer
 from exceptions.error_exceptions import CustomApiException
@@ -19,7 +19,7 @@ from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
-    ChampionshipClubRatingTableSerializer
+    ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -427,3 +427,66 @@ class MatchViewSet(ViewSet):
         serializer.save()
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
     
+
+class NotificationViewSet(ViewSet):
+    #TODO: need to add filter by status
+    @swagger_auto_schema(
+        operation_summary="Notifications list",
+        operation_description="Notifications list",
+        responses={200: openapi.Response("Response list")},
+        tags=["Notification"]
+    )
+    def notifications_list(self, request):
+        user_to_club = UserToClubRequest.objects.all().order_by("-created_at")
+        club_to_championship = ClubToChampionshipRequest.objects.all().order_by("-created_at")
+
+        result = [
+            {
+                "type": 1,
+                "user_to_club": UserToClubRequestSerializer(user_to_club, many=True, context={"request": request}).data,
+            },
+            {
+                "type": 2,
+                "club_to_championship": ClubToChampionshipRequestSerializer(club_to_championship, many=True, context={"request": request}).data
+            }
+        ]
+        return Response(data={"result": result, "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
+        operation_summary="User to club requeset create",
+        operation_description="User to club requeset create",
+        request_body=UserToClubRequestCreateSerializer(),
+        responses={201: UserToClubRequestCreateSerializer()},
+        tags=["Notification"]
+    )
+    def uset_to_club_request(self, request):
+        data = request.data
+        data["user"] = request.user.id
+        serializer = UserToClubRequestSerializer(data=data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+    
+    @swagger_auto_schema(
+        operation_summary="Club to championship request create",
+        operation_description="Club to championship request create",
+        request_body=ClubToChampionshipRequestCreateSerializer(),
+        responses={201: ClubToChampionshipRequestCreateSerializer()},
+        tags=["Notification"]
+    )
+    def club_to_championship_request(self, request):
+        data = request.data
+        serializer = ClubToChampionshipRequestCreateSerializer(data=data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.date, "ok": True}, status=status.HTTP_201_CREATED)
+
+
+
+            
+
+

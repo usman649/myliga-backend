@@ -291,6 +291,15 @@ class UserToClubRequestSerializer(serializers.ModelSerializer):
             'status'
         )
 
+class UserToClubRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserToClubRequest
+        fields = (
+            "id",
+            "user",
+            "club"
+        )
+
 class ClubToChampionshipRequestSerializer(serializers.ModelSerializer):
     club = ClubSerializer(read_only=True)
     championship = ChampionshipSerializer(read_only=True)
@@ -302,6 +311,15 @@ class ClubToChampionshipRequestSerializer(serializers.ModelSerializer):
             'club',
             'championship',
             'status'
+        )
+
+class ClubToChampionshipRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ClubToChampionshipRequest
+        fields = (
+            "id",
+            "club",
+            "championship"
         )
 
 class ClubsParamSerializer(PaginationSerializer):
