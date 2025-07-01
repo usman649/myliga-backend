@@ -15,4 +15,5 @@ urlpatterns = [
     path("championships/<int:pk>/matches/", ChampionshipViewSet.as_view({"get": "championship_matches"}), name="championship_matches"),
     path("matches/<int:pk>/", MatchViewSet.as_view({"patch": "update_match"}), name="update_match"),
     path("championships/formats/<int:pk>/", ChampionshipViewSet.as_view({"get": "chamionship_format"}), name="chamionship_format"),
+    path("championships/<int:pk>/clubs/", ChampionshipViewSet.as_view({"get": "championship_clubs"}), name="championship_clubs")
 ]

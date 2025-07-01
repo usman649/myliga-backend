@@ -17,10 +17,22 @@ from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer
+    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer
 
 
 class ChampionshipViewSet(ViewSet):
+    @swagger_auto_schema(
+            operation_summary="Championship clubs",
+            operation_description="Championship clubs",
+            responses={200: ChampionshipClubSerializer(many=True)},
+            tags=["Championship"]
+    )
+    def championship_clubs(self, request, pk):
+        club = Club.objects.filter(championships__id=pk)
+        serializer = ChampionshipClubSerializer(club, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+
+
     @swagger_auto_schema(
             operation_summary="Championship format",
             operation_description="Championship format",

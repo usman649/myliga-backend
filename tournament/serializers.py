@@ -6,6 +6,36 @@ from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
 from .models import TOURNAMENT_STATUS_CHOICES
 
+class ChampionshipClubRatingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ClubRating
+        fields = (
+            "id",
+            "points",
+            "matches_played",
+            "wins",
+            "draws",
+            "losses",
+            "goals_scored",
+            "goals_conceded",
+            "goal_difference"
+        )
+
+class ChampionshipClubSerializer(serializers.ModelSerializer):
+    club_stats = ChampionshipClubRatingSerializer(source="club_ratings", read_only=True)
+
+    class Meta:
+        model = Club
+        fields = (
+            "id",
+            "name",
+            "logo",
+            "region",
+            "town",
+            "rating",
+            "club_stats"
+        )
+
 class ChampionshipFormatSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChampionshipFormat

@@ -114,8 +114,8 @@ class Match(BaseModel):
 
 
 class ClubRating(BaseModel):
-    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="ratings", verbose_name="Клуб")
-    championship = models.ForeignKey(Championship, on_delete=models.CASCADE, related_name="ratings", verbose_name="Чемпионат")
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="club_ratings", verbose_name="Клуб")
+    championship = models.ForeignKey(Championship, on_delete=models.CASCADE, related_name="championship_ratings", verbose_name="Чемпионат")
     position = models.PositiveIntegerField(default=0, verbose_name="Позиция", editable=False)
     points = models.PositiveIntegerField(default=0, verbose_name="Очки")
     matches_played = models.PositiveIntegerField(default=0, verbose_name="Проведенные матчи")
