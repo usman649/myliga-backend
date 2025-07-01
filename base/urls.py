@@ -5,4 +5,6 @@ urlpatterns = [
     path("news/", NewsViewSet.as_view({"get": "list_news"}), name="list_news"),
     path("news/<int:pk>/", NewsViewSet.as_view({"get": "news_detail"}), name="news_detail"),
     path("logos/", BaseViewSet.as_view({"get": "list_logo"}), name="list_logo"),
+    path("regions/", BaseViewSet.as_view({"get": "regions_list"}), name="regions_list"),
+    path("towns/", BaseViewSet.as_view({"get": "towns_list"}), name="towns_list")
 ]

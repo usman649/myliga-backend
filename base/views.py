@@ -59,6 +59,28 @@ class BaseViewSet(ViewSet):
         logos = Logo.objects.filter(is_active=True)
         serializer = LogoSerializer(logos, many=True, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
+        operation_summary="Regions list",
+        operation_description="Regions list",
+        responses={200: RegionSerializer(many=True)},
+        tags=["Region"]
+    )
+    def regions_list(self, request):
+        regions = Region.objects.all()
+        serializer = RegionSerializer(regions, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
+        operation_summary="Towns list",
+        operation_description="Towns list",
+        responses={200: TownSerializer(many=True)},
+        tags=["Town"]
+    )
+    def towns_list(self, request):
+        towns = Town.objects.all()
+        serializer = TownSerializer(towns, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
 
 
 
