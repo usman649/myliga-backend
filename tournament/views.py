@@ -12,26 +12,39 @@ from .paginations.get_clubs import get_clubs_paginator
 from .paginations.get_members import get_members_paginator
 from .paginations.get_championships import get_championships_paginator
 from .paginations.get_matches import get_matches_paginator
+from .paginations.get_championship_clubs import get_championship_clubs_paginator
 from django.db.models import Q
 from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer
+    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, ChampionshipClubRatingSerializer
 
 
 class ChampionshipViewSet(ViewSet):
     @swagger_auto_schema(
             operation_summary="Championship clubs",
             operation_description="Championship clubs",
+            manual_parameters=[
+                openapi.Parameter(
+                    name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
+                openapi.Parameter(
+                    name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+            ],
             responses={200: ChampionshipClubSerializer(many=True)},
             tags=["Championship"]
     )
     def championship_clubs(self, request, pk):
-        club = Club.objects.filter(championships__id=pk)
-        serializer = ChampionshipClubSerializer(club, many=True, context={"request": request})
-        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
-
+        params = request.query_params
+        param_serializer = PaginationSerializer(data=params, context={"request": request})
+        if not param_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
+        
+        club_rating = ClubRating.objects.filter(championship_id=pk)
+        return Response(data={"result": get_championship_clubs_paginator(response_data=club_rating,
+                                                                    page=param_serializer.validated_data.get("page"),
+                                                                    page_size=param_serializer.validated_data.get("page_size"),
+                                                                    context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
             operation_summary="Championship format",
