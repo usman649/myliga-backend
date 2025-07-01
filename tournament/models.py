@@ -6,12 +6,6 @@ from ckeditor.fields import RichTextField
 from ckeditor_uploader.fields import RichTextUploadingField
 from django.db import transaction
 
-
-TOURNAMENT_FORMAT_CHOICES = (
-    ("group", "Group"),
-    ("elimination", "Elimination"),
-)
-
 REQUEST_CHOICES = (
     ("pending", "Pending"),
     ("accepted", "Accepted"),
@@ -24,17 +18,32 @@ TOURNAMENT_STATUS_CHOICES = (
     ("completed", "Completed")
 )    
 
+class ChampionshipFormat(BaseModel):
+    name = models.CharField(max_length=150, verbose_name="Название")
+    description = RichTextUploadingField(verbose_name="Описание")
+
+    def __str__(self):
+        return self.name
+    
+    class Meta:
+        verbose_name = "Формат чемпионата"
+        verbose_name_plural = "Форматы чемпионатов"
+        ordering = ("-created_at",)
+
+
 class Championship(BaseModel):
     organizer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="championships", verbose_name="Организатор")
 
     region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="tournament_region", verbose_name="Регион")
     town = models.ForeignKey(Town, on_delete=models.CASCADE, blank=True, null=True, related_name="tournament_town", verbose_name="Город")
+    championship_format = models.ForeignKey(ChampionshipFormat, on_delete=models.CASCADE, verbose_name="Формат чемпионата")
+
+    
     
     name = models.CharField(max_length=255, verbose_name="Название турнира")
     description = RichTextUploadingField(blank=True, null=True, verbose_name="Описание турнира")
     rules = RichTextField(blank=True, null=True, verbose_name="Правила турнира")
     participants_quantity = models.PositiveIntegerField(default=0, verbose_name="Количество участников")
-    championship_format = models.CharField(choices=TOURNAMENT_FORMAT_CHOICES, default="group", verbose_name="Формат чемпионата")
     start_date = models.DateField(verbose_name="Дата начала")
     end_date = models.DateField(verbose_name="Дата окончания")
     status = models.CharField(choices=TOURNAMENT_STATUS_CHOICES, default="panding", verbose_name="Статус чемпионата")

@@ -13,5 +13,6 @@ urlpatterns = [
     path("championships/my/", ChampionshipViewSet.as_view({"get": "my_championships"}), name="my_championships"),
     path("nearby/match/", MatchViewSet.as_view({"get": "nearby_match"}), name="nearby_match"),
     path("championships/<int:pk>/matches/", ChampionshipViewSet.as_view({"get": "championship_matches"}), name="championship_matches"),
-    path("matches/<int:pk>/", MatchViewSet.as_view({"patch": "update_match"}), name="update_match")
+    path("matches/<int:pk>/", MatchViewSet.as_view({"patch": "update_match"}), name="update_match"),
+    path("championships/formats/<int:pk>/", ChampionshipViewSet.as_view({"get": "chamionship_format"}), name="chamionship_format"),
 ]

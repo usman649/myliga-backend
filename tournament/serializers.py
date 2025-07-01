@@ -1,10 +1,19 @@
 from rest_framework import serializers
-from .models import Championship, Club, ClubRating, Match, UserToClubRequest, ClubToChampionshipRequest
+from .models import Championship, Club, ClubRating, Match, UserToClubRequest, ClubToChampionshipRequest, ChampionshipFormat
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer, TownSerializer, RegionSerializer
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
 from .models import TOURNAMENT_STATUS_CHOICES
+
+class ChampionshipFormatSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ChampionshipFormat
+        fields = (
+            "id",
+            "name",
+            "description"
+        )
 
 class ChampionshipSerializer(serializers.ModelSerializer):
     class Meta:

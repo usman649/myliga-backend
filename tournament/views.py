@@ -1,7 +1,7 @@
 from rest_framework.viewsets import ViewSet
 from rest_framework import status
 from rest_framework.response import Response
-from .models import Championship, Match, Club, ClubRating
+from .models import Championship, Match, Club, ClubRating, ChampionshipFormat
 from drf_yasg.utils import swagger_auto_schema
 from .serializers import ChampionshipSerializer
 from exceptions.error_exceptions import CustomApiException
@@ -17,10 +17,21 @@ from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer
+    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer
 
 
 class ChampionshipViewSet(ViewSet):
+    @swagger_auto_schema(
+            operation_summary="Championship format",
+            operation_description="Championship format",
+            responses={200: ChampionshipFormatSerializer()},
+            tags=["Championship"]
+    )
+    def chamionship_format(self, request, pk):
+        championship_format = ChampionshipFormat.objects.filter(id=pk).first()
+        serializer = ChampionshipFormatSerializer(championship_format, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+
     @swagger_auto_schema(
             operation_summary="Championship matches",
             operation_description="Championship matches",
