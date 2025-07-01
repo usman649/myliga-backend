@@ -17,5 +17,7 @@ urlpatterns = [
     path("championships/formats/<int:pk>/", ChampionshipViewSet.as_view({"get": "chamionship_format"}), name="chamionship_format"),
     path("championships/<int:pk>/clubs/", ChampionshipViewSet.as_view({"get": "championship_clubs"}), name="championship_clubs"),
     path("championships/<int:pk>/tables/", ChampionshipViewSet.as_view({"get": "championship_clubs_table"}), name="championship_clubs_table"),
-    path("notifications/", NotificationViewSet.as_view({"get": "notifications_list"}), name="notifications_list")
+    path("notifications/", NotificationViewSet.as_view({"get": "notifications_list"}), name="notifications_list"),
+    path("notifications/users/clubs/", NotificationViewSet.as_view({"post": "uset_to_club_request"}), name="uset_to_club_request"),
+    path("notifications/clubs/championships/", NotificationViewSet.as_view({"post": "club_to_championship_request"}), name="club_to_championship_request"),
 ]
