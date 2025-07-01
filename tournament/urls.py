@@ -5,12 +5,13 @@ urlpatterns = [
     path("clubs/", ClubViewSet.as_view({"get": "list_clubs", "post": "create_club"}), name="club_actions"),
     path("clubs/<int:pk>/", ClubViewSet.as_view({"get": "club_details"}), name="club_detail"),
     path("championships/", ChampionshipViewSet.as_view({"get": "list_championships", "post": "create_championship"}), name="championship_actions"),
-    path("championships/<int:pk>/", ChampionshipViewSet.as_view({"get": "championship_details"}), name="championship_detail"),
+    path("championships/<int:pk>/", ChampionshipViewSet.as_view({"get": "championship_details", "patch": "update_championship"}), name="championship_detail"),
     path("clubs/<int:pk>/members/", ClubViewSet.as_view({"get": "club_members"}), name="club_members"),
     path("clubs/<int:pk>/matches/", ClubViewSet.as_view({"get": "club_matches"}), name="club_matches"),
     path("clubs/<int:pk>/championships/", ClubViewSet.as_view({"get": "club_championships"}), name="club_championships"),
     path("clubs/my/", ClubViewSet.as_view({"get": "my_clubs"}), name="my_clubs"),
     path("championships/my/", ChampionshipViewSet.as_view({"get": "my_championships"}), name="my_championships"),
     path("nearby/match/", MatchViewSet.as_view({"get": "nearby_match"}), name="nearby_match"),
-    path("championships/<int:pk>/matches/", ChampionshipViewSet.as_view({"get": "championship_matches"}), name="championship_matches")
+    path("championships/<int:pk>/matches/", ChampionshipViewSet.as_view({"get": "championship_matches"}), name="championship_matches"),
+    path("matches/<int:pk>/", MatchViewSet.as_view({"patch": "update_match"}), name="update_match")
 ]

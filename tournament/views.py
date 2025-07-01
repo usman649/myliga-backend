@@ -17,7 +17,7 @@ from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer
+    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -357,4 +357,24 @@ class MatchViewSet(ViewSet):
         match = Match.objects.filter(Q(home_club__members__id=request.user.id) | Q(away_club__members__id=request.user.id)).exclude(is_completed=True).order_by("match_date").first()
         serializer = MatchSerializer(match, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
+        operation_summary="Update match",
+        operation_description="Update match",
+        request_body=MatchUpdateSerializer(),
+        responses={202: MatchUpdateSerializer()},
+        tags=["Match"]
+    )
+    def update_match(self, request, pk):
+        data = request.data
+        match = Match.objects.filter(id=pk, championship__organizer_id=request.user.id).first()
+        if not match:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND)
+        
+        serializer = MatchUpdateSerializer(match, data=data, partial=True, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
     

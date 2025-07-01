@@ -22,7 +22,7 @@ TOURNAMENT_STATUS_CHOICES = (
     ("in_process", "In Process"),
     ("upcoming", "Upcoming"),
     ("completed", "Completed")
-)
+)    
 
 class Championship(BaseModel):
     organizer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="championships", verbose_name="Организатор")
