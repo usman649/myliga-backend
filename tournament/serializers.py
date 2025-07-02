@@ -168,7 +168,7 @@ class ClubSerializer(serializers.ModelSerializer):
         model = Club
         fields = (
             'id',
-            'user_position'
+            'user_position',
             'name',
             'town',
             'region',
