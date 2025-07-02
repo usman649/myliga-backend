@@ -162,11 +162,13 @@ class ChampionshipsParamSerializer(PaginationSerializer):
 class ClubSerializer(serializers.ModelSerializer):
     town = TownSerializer(read_only=True)
     region = RegionSerializer(read_only=True)
+    user_position = serializers.SerializerMethodField()
 
     class Meta:
         model = Club
         fields = (
             'id',
+            'user_position'
             'name',
             'town',
             'region',
@@ -174,6 +176,10 @@ class ClubSerializer(serializers.ModelSerializer):
             'short_description',
             'rating',
         )
+
+    def get_user_position(self, obj):
+        user = self.context["request"].user
+        return getattr(user, "position", None)
 
 class ClubCreateSerializer(serializers.ModelSerializer):
     class Meta:
