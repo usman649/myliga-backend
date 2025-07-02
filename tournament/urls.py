@@ -19,5 +19,5 @@ urlpatterns = [
     path("championships/<int:pk>/tables/", ChampionshipViewSet.as_view({"get": "championship_clubs_table"}), name="championship_clubs_table"),
     path("notifications/", NotificationViewSet.as_view({"get": "notifications_list"}), name="notifications_list"),
     path("clubs/<int:pk>/join/", NotificationViewSet.as_view({"post": "uset_to_club_request"}), name="uset_to_club_request"),
-    path("championships/join/", NotificationViewSet.as_view({"post": "club_to_championship_request"}), name="club_to_championship_request"),
+    path("championships/<int:pk>/join/", NotificationViewSet.as_view({"post": "club_to_championship_request"}), name="club_to_championship_request"),
 ]
