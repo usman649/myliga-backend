@@ -459,9 +459,10 @@ class NotificationViewSet(ViewSet):
         responses={201: UserToClubRequestCreateSerializer()},
         tags=["Notification"]
     )
-    def uset_to_club_request(self, request):
+    def uset_to_club_request(self, request, pk):
         data = request.data
         data["user"] = request.user.id
+        data["club"] = pk
         serializer = UserToClubRequestSerializer(data=data, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
