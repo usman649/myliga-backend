@@ -180,6 +180,7 @@ class ClubCreateSerializer(serializers.ModelSerializer):
         model = Club
         fields = (
             "id",
+            "admin",
             "name",
             "town",
             "region",

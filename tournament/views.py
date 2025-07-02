@@ -388,7 +388,9 @@ class ClubViewSet(ViewSet):
         tags=["Club"]
     )
     def create_club(self, request):
-        serializer = ClubCreateSerializer(data=request.data, context={"request": request})
+        data = request.data
+        data["admin"] = request.user.id
+        serializer = ClubCreateSerializer(data=data, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
 

@@ -69,6 +69,7 @@ class Group(BaseModel):
         ordering = ("-created_at",)
 
 class Club(BaseModel):
+    admin = models.ForeignKey(User, related_name="club_admin", on_delete=models.CASCADE, verbose_name="Администратор")
     members = models.ManyToManyField(User, related_name="club_members", blank=True, verbose_name="Члены клуба")
     championships = models.ManyToManyField(Championship, related_name="club_championships", blank=True, verbose_name="Чемпионаты")
     region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="club_region", verbose_name="Регион")
