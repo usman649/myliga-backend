@@ -179,7 +179,7 @@ class ClubSerializer(serializers.ModelSerializer):
 
     def get_user_position(self, obj):
         user = self.context["request"].user
-        return getattr(user, "position", None)
+        return getattr(user, "field_position", None)
 
 class ClubCreateSerializer(serializers.ModelSerializer):
     class Meta:
