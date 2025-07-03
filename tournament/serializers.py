@@ -236,8 +236,8 @@ class ClubDetailSerializer(serializers.ModelSerializer):
         
 
 class MatchSerializer(serializers.ModelSerializer):
-    home_club = ClubSerializer(read_only=True)
-    away_club = ClubSerializer(read_only=True)
+    host_club = ClubSerializer(read_only=True)
+    guest_club = ClubSerializer(read_only=True)
     championship = ChampionshipSerializer(read_only=True)
     yellow_card_players = UserSerializer(many=True, read_only=True)
     red_card_players = UserSerializer(many=True, read_only=True)
@@ -246,8 +246,8 @@ class MatchSerializer(serializers.ModelSerializer):
         model = Match
         fields = (
             'id',
-            'home_club',
-            'away_club',
+            'host_club',
+            'guest_club',
             'championship',
             'match_date',
             'home_team_score',
@@ -262,8 +262,8 @@ class MatchUpdateSerializer(serializers.ModelSerializer):
         model = Match
         fields = (
             "id",
-            "home_club",
-            "away_club",
+            "host_club",
+            "guest_club",
             "match_date",
             "home_team_score",
             "away_team_score",
@@ -271,12 +271,15 @@ class MatchUpdateSerializer(serializers.ModelSerializer):
         )
 
 class ClubMatchSerializer(serializers.ModelSerializer):
+    host_club = ClubSerializer(read_only=True)
+    guest_club = ClubSerializer(read_only=True)
+    championship = ChampionshipSerializer(read_only=True)
     class Meta:
         model = Match
         fields = (
             'id',
-            'home_club',
-            'away_club',
+            'host_club',
+            'guest_club',
             'championship',
             'match_date',
             'home_team_score',

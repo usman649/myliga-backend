@@ -26,9 +26,9 @@ class ClubAdmin(admin.ModelAdmin):
 
 @admin.register(Match)
 class MatchAdmin(admin.ModelAdmin):
-    list_display = ("id", "home_club", "away_club", "championship", "match_date")
-    list_display_links = ("id", "home_club", "away_club")
-    search_fields = ("home_club__name", "away_club__name", "championship__name")
+    list_display = ("id", "host_club", "guest_club", "championship", "match_date")
+    list_display_links = ("id", "host_club", "guest_club")
+    search_fields = ("host_club__name", "guest_club__name", "championship__name")
     list_filter = ("championship",)
 
 @admin.register(ClubRating)

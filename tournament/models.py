@@ -94,8 +94,8 @@ class Club(BaseModel):
         )
 
 class Match(BaseModel):
-    home_club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="home_club", verbose_name="Домашняя команда")
-    away_club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="away_club", verbose_name="Гостевая команда")
+    host_club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="host_club", verbose_name="Домашняя команда")
+    guest_club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="guest_club", verbose_name="Гостевая команда")
     championship = models.ForeignKey(Championship, on_delete=models.CASCADE, related_name="matches", verbose_name="Чемпионат")
     match_date = models.DateTimeField(verbose_name="Дата матча")
     home_team_score = models.PositiveIntegerField(default=0, verbose_name="Счет домашней команды")
@@ -105,7 +105,7 @@ class Match(BaseModel):
     is_completed = models.BooleanField(default=False, verbose_name="Матч завершен")
 
     def __str__(self):
-        return f"{self.home_club.name} vs {self.away_club.name}"
+        return f"{self.host_club.name} vs {self.guest_club.name}"
     
     class Meta:
         verbose_name = "Матч"

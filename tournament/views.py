@@ -319,7 +319,7 @@ class ClubViewSet(ViewSet):
         if param_serializer.validated_data.get("status"):
             filters &= Q(is_completed=param_serializer.validated_data.get("status"))
         
-        matches = Match.objects.filter(Q(home_club_id=pk) | Q(away_club_id=pk), filters)
+        matches = Match.objects.filter(Q(host_club_id=pk) | Q(guest_club_id=pk), filters)
         return Response(data={"result": get_matches_paginator(response_data=matches, 
                                                               page=param_serializer.validated_data.get("page"),
                                                               page_size=param_serializer.validated_data.get("page_size"),
@@ -426,7 +426,7 @@ class MatchViewSet(ViewSet):
         tags=["Match"]
     )
     def nearby_match(self, request):
-        match = Match.objects.filter(Q(home_club__members__id=request.user.id) | Q(away_club__members__id=request.user.id)).exclude(is_completed=True).order_by("match_date").first()
+        match = Match.objects.filter(Q(host_club__members__id=request.user.id) | Q(guest_club__members__id=request.user.id)).exclude(is_completed=True).order_by("match_date").first()
         serializer = MatchSerializer(match, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
