@@ -19,7 +19,8 @@ from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
-    ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer
+    ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
+    ClubUpdateSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -220,6 +221,26 @@ class ChampionshipViewSet(ViewSet):
     
 
 class ClubViewSet(ViewSet):
+    @swagger_auto_schema(
+            operation_summary="Club update",
+            operation_description="Club update",
+            request_body=ClubUpdateSerializer(),
+            responses={202: ClubUpdateSerializer()},
+            tags=["Club"]
+    )
+    def club_update(self, request, pk):
+        data = request.data
+        club = Club.objects.filter(id=pk, admin=request.user.id).first()
+        if not club:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND)
+        
+        serializer = ClubUpdateSerializer(club, data=data, partial=True, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
+
     @swagger_auto_schema(
             operation_summary="My clubs",
             operation_description="My clubs",
