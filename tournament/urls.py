@@ -2,7 +2,7 @@ from django.urls import path
 from .views import ClubViewSet, ChampionshipViewSet, MatchViewSet, NotificationViewSet
 
 urlpatterns = [
-    path("clubs/", ClubViewSet.as_view({"get": "list_clubs", "post": "create_club"}), name="club_actions"),
+    path("clubs/", ClubViewSet.as_view({"get": "list_clubs", "post": "create_club"}), name="club_get_create"),
     path("clubs/<int:pk>/", ClubViewSet.as_view({"get": "club_details", "patch": "club_update"}), name="club_actions"),
     path("championships/", ChampionshipViewSet.as_view({"get": "list_championships", "post": "create_championship"}), name="championship_actions"),
     path("championships/<int:pk>/", ChampionshipViewSet.as_view({"get": "championship_details", "patch": "update_championship"}), name="championship_detail"),

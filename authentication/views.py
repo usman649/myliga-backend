@@ -12,7 +12,6 @@ from django.db.models import Q
 from django.contrib.auth.hashers import check_password, make_password
 from rest_framework_simplejwt.tokens import RefreshToken
 from datetime import timedelta, datetime
-from utils.send_notification import send_notification
 
 
 
