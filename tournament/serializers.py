@@ -182,6 +182,7 @@ class ClubSerializer(serializers.ModelSerializer):
         return getattr(user, "field_position", None)
 
 class ClubCreateSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Club
         fields = (
@@ -196,22 +197,29 @@ class ClubCreateSerializer(serializers.ModelSerializer):
         )
 
 class ClubDetailSerializer(serializers.ModelSerializer):
-    members = UserSerializer(many=True, read_only=True)
     town = TownSerializer(read_only=True)
     region = RegionSerializer(read_only=True)
+    user_position = serializers.SerializerMethodField()
+
 
     class Meta:
         model = Club
         fields = (
             'id',
             'name',
+            'user_position',
             'town',
             'region',
             'logo',
             'description',
-            'rating',
-            'members'
+            'rating'
         )
+
+    def get_user_position(self, obj):
+        user = self.context["request"].user
+        if obj.members.filter(id=user.id).exists():
+            return getattr(user, "field_position", None)
+        
 
 class MatchSerializer(serializers.ModelSerializer):
     home_club = ClubSerializer(read_only=True)
