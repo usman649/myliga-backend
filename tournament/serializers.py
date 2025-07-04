@@ -242,7 +242,7 @@ class ClubChampionshipSerializer(serializers.ModelSerializer):
         match = obj.matches.filter(Q(host_club__id=club_id) | Q(guest_club__id=club_id)).order_by('-match_date').first()
         if not match:
             return None
-        return match.guest_club if match.host_club.id == club_id else match.host_club
+        return ClubSerializer(match.guest_club).data if match.host_club.id == club_id else ClubSerializer(match.host_club).data
     
 
     
