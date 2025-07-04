@@ -250,7 +250,7 @@ class MatchSerializer(serializers.ModelSerializer):
             'guest_club',
             'championship',
             'match_date',
-            'home_team_score',
+            'host_team_score',
             'away_team_score',
             'yellow_card_players',
             'red_card_players',
@@ -265,8 +265,8 @@ class MatchUpdateSerializer(serializers.ModelSerializer):
             "host_club",
             "guest_club",
             "match_date",
-            "home_team_score",
-            "away_team_score",
+            "host_team_score",
+            "guest_team_score",
             "is_completed"
         )
 
@@ -282,8 +282,8 @@ class ClubMatchSerializer(serializers.ModelSerializer):
             'guest_club',
             'championship',
             'match_date',
-            'home_team_score',
-            'away_team_score',
+            'host_team_score',
+            'guest_team_score',
             'is_completed'
         )
 
