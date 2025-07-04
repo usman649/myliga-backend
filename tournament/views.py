@@ -21,10 +21,31 @@ from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
-    ClubUpdateSerializer, UserToClubRequestUpdateSerializer, ClubToChampionshipRequestUpdateSerializer
+    ClubUpdateSerializer, UserToClubRequestUpdateSerializer, ClubToChampionshipRequestUpdateSerializer, MatchCreateSerializer
 
 
 class ChampionshipViewSet(ViewSet):
+    @swagger_auto_schema(
+        operation_summary="Match create",
+        operation_description="Match create",
+        request_body=MatchCreateSerializer(),
+        responses={201: MatchCreateSerializer()},
+        tags=["Championship"]
+    )
+    def create_match(self, request, pk):
+        championship = Championship.objects.filter(id=pk, organizer_id=request.user.id).first()
+        if not championship:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Championship not found")
+        
+        data = request.data
+        data["championship"] = pk
+        serializer = MatchCreateSerializer(data=data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+
     @swagger_auto_schema(
             operation_summary="Championship clubs",
             operation_description="Championship clubs",
@@ -311,6 +332,10 @@ class ClubViewSet(ViewSet):
             tags=["Club"]
     )
     def club_matches(self, request, pk):
+        club = Club.objects.filter(id=pk).first()
+        if not club:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Club not found")
+        
         params = request.query_params
         param_serializer = MatchParamSerializer(data=params, context={"request": request})
         if not param_serializer.is_valid():

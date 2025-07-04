@@ -325,6 +325,18 @@ class MatchSerializer(serializers.ModelSerializer):
             'is_completed'
         )
 
+class MatchCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Match
+        fields = (
+            'id',
+            'host_club',
+            'guest_club',
+            'championship',
+            'match_date'
+        )
+
+
 class MatchUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Match
