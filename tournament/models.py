@@ -44,6 +44,7 @@ class Championship(BaseModel):
     description = RichTextUploadingField(blank=True, null=True, verbose_name="Описание турнира")
     rules = RichTextField(blank=True, null=True, verbose_name="Правила турнира")
     participants_quantity = models.PositiveIntegerField(default=0, verbose_name="Количество участников")
+    logo = models.ImageField(upload_to="championships/", blank=True, null=True, verbose_name="Логотип чемпионата")
     start_date = models.DateField(verbose_name="Дата начала")
     end_date = models.DateField(verbose_name="Дата окончания")
     status = models.CharField(choices=TOURNAMENT_STATUS_CHOICES, default="upcoming", verbose_name="Статус чемпионата")
@@ -150,7 +151,7 @@ class ClubRating(BaseModel):
                     rating.save(update_fields=['points', 'goal_difference'])
 
             ordered_ratings = ratings.order_by(
-                '-points', '-goal_difference', '-goals_scored', 'club__name'
+                '-points', '-goal_difference', '-goals_scored'
             )
             for idx, rating in enumerate(ordered_ratings, start=1):
                 if rating.position != idx:

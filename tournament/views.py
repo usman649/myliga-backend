@@ -13,6 +13,7 @@ from .paginations.get_members import get_members_paginator
 from .paginations.get_championships import get_championships_paginator
 from .paginations.get_matches import get_matches_paginator
 from .paginations.get_championship_clubs import get_championship_clubs_paginator
+from .paginations.get_club_championships import get_club_championships_paginator
 from django.db.models import Q
 from authentication.models import User
 from authentication.serializers import UserSerializer
@@ -290,10 +291,10 @@ class ClubViewSet(ViewSet):
             filters &= Q(status=param_serializer.validated_data.get("status"))
         
         chamionships = Championship.objects.filter(filters, club_championships__id=pk)
-        return Response(data={"result": get_championships_paginator(response_data=chamionships, 
+        return Response(data={"result": get_club_championships_paginator(response_data=chamionships, 
                                                                     page=param_serializer.validated_data.get("page"),
                                                                     page_size=param_serializer.validated_data.get("page_size"),
-                                                                    context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
+                                                                    context={"request": request, "club_id": pk}), "ok": True}, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
             operation_summary="Club matches",

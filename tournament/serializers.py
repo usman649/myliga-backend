@@ -5,6 +5,7 @@ from base.serializers import PaginationSerializer, TownSerializer, RegionSeriali
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
 from .models import TOURNAMENT_STATUS_CHOICES
+from django.db.models import Q
 
 
 class ChampionshipClubTableSerializer(serializers.ModelSerializer):
@@ -81,6 +82,7 @@ class ChampionshipSerializer(serializers.ModelSerializer):
             'region',
             'town',
             'name',
+            'logo',
             'status'
         )
 
@@ -95,6 +97,8 @@ class ChampionshipUpdateSerializer(serializers.ModelSerializer):
             "description",
             "participants_quantity",
             "championship_format",
+            "logo",
+            "rules",
             "start_date",
             "end_date",
             "status"
@@ -113,6 +117,8 @@ class ChapmionshipCreateSerializer(serializers.ModelSerializer):
             "description",
             "participants_quantity",
             "championship_format",
+            "logo",
+            "rules",
             "start_date",
             "end_date",
         )
@@ -130,6 +136,7 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
             'name',
             'description',
             'rules',
+            'logo',
             'participants_quantity',
             'championship_format',
             'start_date',
@@ -139,6 +146,7 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
 
 class ChampionshipMatchParamSerializer(PaginationSerializer):
     status = serializers.BooleanField(required=False)
+
 
 class ClubChampionshipParamSerializer(PaginationSerializer):
     status = serializers.ChoiceField(
@@ -180,7 +188,66 @@ class ClubSerializer(serializers.ModelSerializer):
     def get_user_position(self, obj):
         user = self.context["request"].user
         return getattr(user, "field_position", None)
+
+class ClubChampionshipSerializer(serializers.ModelSerializer):
+    clubs_amount = serializers.SerializerMethodField()
+    club_position = serializers.SerializerMethodField()
+    matches_amount = serializers.SerializerMethodField()
+    played_matches = serializers.SerializerMethodField()
+    opponent_club = serializers.SerializerMethodField()
+    class Meta:
+        model = Championship
+        fields = (
+            'id',
+            'name',
+            'region',
+            'town',
+            'logo',
+            'start_date',
+            'end_date',
+            'status',
+            'clubs_amount',
+            'club_position',
+            'matches_amount',
+            'played_matches',
+            'opponent_club'
+        )
+
+    def get_clubs_amount(self, obj):
+        return obj.club_championships.count()
     
+    def get_club_position(self, obj):
+        club_id = self.context.get("club_id")
+        if not club_id:
+            return None
+        
+        position = obj.championship_ratings.filter(club__id=club_id).first()
+        return position.position if position else None
+    
+    def get_matches_amount(self, obj):
+        return obj.matches.count()
+    
+    def get_played_matches(self, obj):
+        club_id = self.context.get("club_id")
+        if not club_id:
+            return None
+        
+        return obj.matches.filter(Q(host_club__id=club_id) | Q(guest_club__id=club_id), is_completed=True).count()
+    
+    def get_opponent_club(self, obj):
+        club_id = self.context.get("club_id")
+        if not club_id:
+            return None
+        
+        match = obj.matches.filter(Q(host_club__id=club_id) | Q(guest_club__id=club_id)).order_by('-match_date').first()
+        if not match:
+            return None
+        return match.guest_club if match.host_club.id == club_id else match.host_club
+    
+
+    
+
+
 class ClubUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Club
