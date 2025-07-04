@@ -3,6 +3,7 @@ from .models import Region, Town, News, Event, Notification
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
 from .models import Logo
+from config import settings
 
 
 class LogoSerializer(serializers.ModelSerializer):
@@ -14,6 +15,13 @@ class LogoSerializer(serializers.ModelSerializer):
         )
 
 class RegionSerializer(serializers.ModelSerializer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get('request')
+        language = 'ru'
+        if request and request.META.get('HTTP_ACCEPT_LANGUAGE') in settings.MODELTRANSLATION_LANGUAGES:
+            language = request.META.get('HTTP_ACCEPT_LANGUAGE')
+        self.fields["name"] = serializers.CharField(source=f'name_{language}')
     class Meta:
         model = Region
         fields = (
@@ -22,6 +30,13 @@ class RegionSerializer(serializers.ModelSerializer):
         )
 
 class TownSerializer(serializers.ModelSerializer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get('request')
+        language = 'ru'
+        if request and request.META.get('HTTP_ACCEPT_LANGUAGE') in settings.MODELTRANSLATION_LANGUAGES:
+            language = request.META.get('HTTP_ACCEPT_LANGUAGE')
+        self.fields["name"] = serializers.CharField(source=f'name_{language}')
     class Meta:
         model = Town
         fields = (
@@ -31,6 +46,16 @@ class TownSerializer(serializers.ModelSerializer):
         )
 
 class NewsSerializer(serializers.ModelSerializer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get('request')
+        language = 'ru'
+        if request and request.META.get('HTTP_ACCEPT_LANGUAGE') in settings.MODELTRANSLATION_LANGUAGES:
+            language = request.META.get('HTTP_ACCEPT_LANGUAGE')
+        self.fields["title"] = serializers.CharField(source=f'title_{language}')
+        self.fields["short_description"] = serializers.CharField(source=f'short_description_{language}')
+        self.fields["description"] = serializers.CharField(source=f'description_{language}')
+
     class Meta:
         model = News
         fields = (

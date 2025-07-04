@@ -6,7 +6,7 @@ from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
 from .models import TOURNAMENT_STATUS_CHOICES
 from django.db.models import Q
-
+from config import settings
 
 class ChampionshipClubTableSerializer(serializers.ModelSerializer):
     class Meta:
@@ -66,6 +66,15 @@ class ChampionshipClubRatingSerializer(serializers.ModelSerializer):
         )
 
 class ChampionshipFormatSerializer(serializers.ModelSerializer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get('request')
+        language = 'ru'
+        if request and request.META.get('HTTP_ACCEPT_LANGUAGE') in settings.MODELTRANSLATION_LANGUAGES:
+            language = request.META.get('HTTP_ACCEPT_LANGUAGE')
+        self.fields["name"] = serializers.CharField(source=f'name_{language}')
+        self.fields["description"] = serializers.CharField(source=f'description_{language}')
+
     class Meta:
         model = ChampionshipFormat
         fields = (

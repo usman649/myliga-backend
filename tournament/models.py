@@ -126,7 +126,7 @@ class ClubRating(BaseModel):
     losses = models.PositiveIntegerField(default=0, verbose_name="Поражения")
     goals_scored = models.PositiveIntegerField(default=0, verbose_name="Забитые голы")
     goals_conceded = models.PositiveIntegerField(default=0, verbose_name="Пропущенные голы")
-    goal_difference = models.IntegerField(default=0, verbose_name="Разница мячей")
+    goal_difference = models.IntegerField(default=0, editable=False, verbose_name="Разница мячей")
 
     def __str__(self):
         return self.club.name
