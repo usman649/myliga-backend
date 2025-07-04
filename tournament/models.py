@@ -13,8 +13,8 @@ REQUEST_CHOICES = (
 )
 
 TOURNAMENT_STATUS_CHOICES = (
-    ("in_process", "In Process"),
     ("upcoming", "Upcoming"),
+    ("in_process", "In Process"),
     ("completed", "Completed")
 )    
 
@@ -46,7 +46,7 @@ class Championship(BaseModel):
     participants_quantity = models.PositiveIntegerField(default=0, verbose_name="Количество участников")
     start_date = models.DateField(verbose_name="Дата начала")
     end_date = models.DateField(verbose_name="Дата окончания")
-    status = models.CharField(choices=TOURNAMENT_STATUS_CHOICES, default="panding", verbose_name="Статус чемпионата")
+    status = models.CharField(choices=TOURNAMENT_STATUS_CHOICES, default="upcoming", verbose_name="Статус чемпионата")
 
     def __str__(self):
         return self.name
