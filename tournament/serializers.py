@@ -251,7 +251,7 @@ class MatchSerializer(serializers.ModelSerializer):
             'championship',
             'match_date',
             'host_team_score',
-            'away_team_score',
+            'guest_team_score',
             'yellow_card_players',
             'red_card_players',
             'is_completed'
