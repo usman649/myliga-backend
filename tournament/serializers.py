@@ -235,6 +235,7 @@ class ClubChampionshipSerializer(serializers.ModelSerializer):
         return obj.matches.filter(Q(host_club__id=club_id) | Q(guest_club__id=club_id), is_completed=True).count()
     
     def get_opponent_club(self, obj):
+        request = self.context.get("request")
         club_id = self.context.get("club_id")
         if not club_id:
             return None
@@ -242,7 +243,7 @@ class ClubChampionshipSerializer(serializers.ModelSerializer):
         match = obj.matches.filter(Q(host_club__id=club_id) | Q(guest_club__id=club_id)).order_by('-match_date').first()
         if not match:
             return None
-        return ClubSerializer(match.guest_club).data if match.host_club.id == club_id else ClubSerializer(match.host_club).data
+        return ClubSerializer(match.guest_club, context={"request": request}).data if match.host_club.id == club_id else ClubSerializer(match.host_club, context={"request": request}).data
     
 
     
