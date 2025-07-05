@@ -204,6 +204,8 @@ class ClubChampionshipSerializer(serializers.ModelSerializer):
     matches_amount = serializers.SerializerMethodField()
     played_matches = serializers.SerializerMethodField()
     opponent_club = serializers.SerializerMethodField()
+    region = RegionSerializer(read_only=True)
+    town = TownSerializer(read_only=True)
     class Meta:
         model = Championship
         fields = (
