@@ -41,8 +41,8 @@ class Championship(BaseModel):
     
     
     name = models.CharField(max_length=255, verbose_name="Название турнира")
-    description = RichTextUploadingField(blank=True, null=True, verbose_name="Описание турнира")
-    rules = RichTextField(blank=True, null=True, verbose_name="Правила турнира")
+    description = RichTextUploadingField(default="", blank=True, verbose_name="Описание турнира")
+    rules = RichTextField(default="", blank=True, verbose_name="Правила турнира")
     participants_quantity = models.PositiveIntegerField(default=0, verbose_name="Количество участников")
     logo = models.ImageField(upload_to="championships/", blank=True, null=True, verbose_name="Логотип чемпионата")
     start_date = models.DateField(verbose_name="Дата начала")
@@ -80,7 +80,7 @@ class Club(BaseModel):
     name = models.CharField(max_length=255, verbose_name="Название клуба")
     logo = models.ImageField(upload_to="clubs/", blank=True, null=True, verbose_name="Логотип клуба")
     short_description = models.TextField(verbose_name="Краткое описание клуба")
-    description = RichTextUploadingField(blank=True, null=True, verbose_name="Описание клуба")
+    description = RichTextUploadingField(default="", blank=True, verbose_name="Описание клуба")
     rating = models.FloatField(default=0, verbose_name="Рейтинг клуба")
 
     def __str__(self):
