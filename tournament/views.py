@@ -21,7 +21,7 @@ from base.serializers import PaginationSerializer
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
-    ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer
+    ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -498,7 +498,7 @@ class NotificationViewSet(ViewSet):
                 "type": 2,
                 "club_to_championship": ClubToChampionshipRequestSerializer(club_to_championship, many=True, context={"request": request}).data
             }
-        ]
+        ].sort(key=lambda x: x["created_at"], reverse=True)
         return Response(data={"result": result, "ok": True}, status=status.HTTP_200_OK)
     
     @swagger_auto_schema(
@@ -512,7 +512,7 @@ class NotificationViewSet(ViewSet):
         data = request.data
         data["user"] = request.user.id
         data["club"] = pk
-        serializer = UserToClubRequestSerializer(data=data, context={"request": request})
+        serializer = UserToClubRequestCreateSerializer(data=data, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
         
