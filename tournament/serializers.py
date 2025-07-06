@@ -169,7 +169,6 @@ class ChampionshipsParamSerializer(PaginationSerializer):
     )
     region = serializers.IntegerField(
         required=False,
-        allow_blank=False
     )
     status = serializers.ChoiceField(
         choices=TOURNAMENT_STATUS_CHOICES,
@@ -467,11 +466,9 @@ class ClubsParamSerializer(PaginationSerializer):
     )
     rating = serializers.FloatField(
         required=False,
-        allow_null=False
     )
     region = serializers.IntegerField(
         required=False,
-        allow_blank=False
     )
 
     def validate(self, attrs):
