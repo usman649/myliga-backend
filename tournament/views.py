@@ -498,7 +498,7 @@ class NotificationViewSet(ViewSet):
                 "type": 2,
                 "club_to_championship": ClubToChampionshipRequestSerializer(club_to_championship, many=True, context={"request": request}).data
             }
-        ].sort(key=lambda x: x["created_at"], reverse=True)
+        ]
         return Response(data={"result": result, "ok": True}, status=status.HTTP_200_OK)
     
     @swagger_auto_schema(
