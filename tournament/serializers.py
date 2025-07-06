@@ -413,13 +413,8 @@ class UserToClubRequestSerializer(serializers.ModelSerializer):
             'status'
         )
 
-class UserToClubRequestUpdateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = UserToClubRequest
-        fields = (
-            "id",
-            "status"
-        )
+class RequestsUpdateSerializer(serializers.Serializer):
+    accepted = serializers.BooleanField(required=True)
 
 class UserToClubRequestCreateSerializer(serializers.ModelSerializer):
     class Meta:
@@ -441,14 +436,6 @@ class ClubToChampionshipRequestSerializer(serializers.ModelSerializer):
             'club',
             'championship',
             'status'
-        )
-
-class ClubToChampionshipRequestUpdateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ClubToChampionshipRequest
-        fields = (
-            "id",
-            "status"
         )
 
 class ClubToChampionshipRequestCreateSerializer(serializers.ModelSerializer):
