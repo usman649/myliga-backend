@@ -199,7 +199,7 @@ class ChampionshipViewSet(ViewSet):
             openapi.Parameter(
                 name='q', in_=openapi.IN_QUERY, description='Search query', type=openapi.TYPE_STRING),
             openapi.Parameter(
-                name='region', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_STRING),
+                name='region', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_INTEGER),
             openapi.Parameter(
                 name='status', in_=openapi.IN_QUERY, description='Status', type=openapi.TYPE_STRING),
         ],
@@ -387,7 +387,7 @@ class ClubViewSet(ViewSet):
             openapi.Parameter(
                 name='rating', in_=openapi.IN_QUERY, description='Club rating', type=openapi.TYPE_NUMBER),
             openapi.Parameter(
-                name='region', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_STRING),
+                name='region', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_INTEGER),
         ],
         responses={200: ClubSerializer(many=True)},
         tags=["Club"]

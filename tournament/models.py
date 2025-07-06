@@ -81,7 +81,7 @@ class Club(BaseModel):
     logo = models.ImageField(upload_to="clubs/", blank=True, null=True, verbose_name="Логотип клуба")
     short_description = models.TextField(verbose_name="Краткое описание клуба")
     description = RichTextUploadingField(blank=True, null=True, verbose_name="Описание клуба")
-    rating = models.PositiveIntegerField(default=0, verbose_name="Рейтинг клуба")
+    rating = models.FloatField(default=0, verbose_name="Рейтинг клуба")
 
     def __str__(self):
         return self.name

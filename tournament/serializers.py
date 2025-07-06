@@ -167,7 +167,7 @@ class ChampionshipsParamSerializer(PaginationSerializer):
     q = serializers.CharField(
         required=False,
     )
-    region = serializers.CharField(
+    region = serializers.IntegerField(
         required=False,
         allow_blank=False
     )
@@ -469,7 +469,7 @@ class ClubsParamSerializer(PaginationSerializer):
         required=False,
         allow_null=False
     )
-    region = serializers.CharField(
+    region = serializers.IntegerField(
         required=False,
         allow_blank=False
     )
