@@ -385,7 +385,7 @@ class ClubViewSet(ViewSet):
             openapi.Parameter(
                 name='q', in_=openapi.IN_QUERY, description='Search query', type=openapi.TYPE_STRING),
             openapi.Parameter(
-                name='rating', in_=openapi.IN_QUERY, description='Club rating', type=openapi.TYPE_NUMBER),
+                name='sortBy', in_=openapi.IN_QUERY, description='Club rating', type=openapi.TYPE_STRING),
             openapi.Parameter(
                 name='region', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_INTEGER),
         ],
@@ -401,13 +401,15 @@ class ClubViewSet(ViewSet):
         if param_serializer.validated_data.get("q"):
             filters &= Q(name__icontains=param_serializer.validated_data.get("q"))
 
-        if param_serializer.validated_data.get("rating"):
-            filters &= Q(rating=param_serializer.validated_data.get("rating"))
-
         if param_serializer.validated_data.get("region"):
             filters &= Q(region__name__icontains=param_serializer.validated_data.get("region"))
+        
+        sort_by = {
+            "rateAsc": "rating",
+            "rateDesc": "-rating",
+        }.get(param_serializer.validated_data.get("sortBy"), "-created_at")
 
-        clubs = Club.objects.filter(filters)
+        clubs = Club.objects.filter(filters).order_by(sort_by)
         return Response(data={"result": get_clubs_paginator(response_data=clubs,
                                                             page=param_serializer.validated_data.get("page"),
                                                             page_size=param_serializer.validated_data.get("page_size"),
