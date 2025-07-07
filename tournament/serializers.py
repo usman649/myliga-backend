@@ -451,7 +451,7 @@ class ClubsParamSerializer(PaginationSerializer):
     q = serializers.CharField(
         required=False,
     )
-    rating = serializers.FloatField(
+    sortBy = serializers.CharField(
         required=False,
     )
     region = serializers.IntegerField(
