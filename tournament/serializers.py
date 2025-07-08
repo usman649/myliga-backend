@@ -292,6 +292,7 @@ class ClubDetailSerializer(serializers.ModelSerializer):
     town = TownSerializer(read_only=True)
     region = RegionSerializer(read_only=True)
     user_position = serializers.SerializerMethodField()
+    requested = serializers.SerializerMethodField()
 
 
     class Meta:
@@ -305,12 +306,18 @@ class ClubDetailSerializer(serializers.ModelSerializer):
             'logo',
             'description',
             'rating'
+            'requested'
         )
 
     def get_user_position(self, obj):
         user = self.context["request"].user
         if obj.members.filter(id=user.id).exists():
             return getattr(user, "field_position", None)
+        
+    def get_requested(self, obj):
+        user = self.context["request"].user.id
+        return UserToClubRequest.objects.filter(user_id=user, club_id=obj.id).exclude(status="rejected").exists()
+        
         
 
 class MatchSerializer(serializers.ModelSerializer):
