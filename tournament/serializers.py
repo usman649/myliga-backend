@@ -305,7 +305,7 @@ class ClubDetailSerializer(serializers.ModelSerializer):
             'region',
             'logo',
             'description',
-            'rating'
+            'rating',
             'requested'
         )
 
