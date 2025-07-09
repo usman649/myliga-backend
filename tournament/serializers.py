@@ -179,6 +179,7 @@ class ClubSerializer(serializers.ModelSerializer):
     town = TownSerializer(read_only=True)
     region = RegionSerializer(read_only=True)
     user_position = serializers.SerializerMethodField()
+    join_request = serializers.SerializerMethodField()
 
     class Meta:
         model = Club
@@ -189,6 +190,7 @@ class ClubSerializer(serializers.ModelSerializer):
             'town',
             'region',
             'logo',
+            'join_request',
             'description',
             'rating'
         )
@@ -196,6 +198,12 @@ class ClubSerializer(serializers.ModelSerializer):
     def get_user_position(self, obj):
         user = self.context["request"].user
         return getattr(user, "field_position", None)
+    
+    def get_join_request(self, obj):
+        user = self.context["request"].user
+        user_to_club_request = UserToClubRequest.objects.filter(user_id=user.id, club_id=obj.id).exclude(status="rejected").first()
+        if user_to_club_request:
+            return user_to_club_request.status
 
 class ClubChampionshipSerializer(serializers.ModelSerializer):
     clubs_amount = serializers.SerializerMethodField()
