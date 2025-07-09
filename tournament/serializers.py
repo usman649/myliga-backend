@@ -194,6 +194,7 @@ class ClubSerializer(serializers.ModelSerializer):
             'description',
             'rating'
         )
+        
 
     def get_user_position(self, obj):
         user = self.context["request"].user
