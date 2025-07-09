@@ -204,6 +204,7 @@ class ClubSerializer(serializers.ModelSerializer):
         user_to_club_request = UserToClubRequest.objects.filter(user_id=user.id, club_id=obj.id).exclude(status="rejected").first()
         if user_to_club_request:
             return user_to_club_request.status
+        return "initial"
 
 class ClubChampionshipSerializer(serializers.ModelSerializer):
     clubs_amount = serializers.SerializerMethodField()
