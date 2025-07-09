@@ -15,7 +15,6 @@ class UserSerializer(serializers.ModelSerializer):
             'id',
             'full_name',
             'phone_number',
-            'email',
             'image',
             'town',
             'birth_date',

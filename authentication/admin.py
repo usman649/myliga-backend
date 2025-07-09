@@ -6,7 +6,7 @@ from django.contrib.auth.hashers import make_password
 class UserAdmin(admin.ModelAdmin):
     list_display = ("id", "full_name", "phone_number", "role")
     list_display_links = ("id", "full_name")
-    search_fields = ("full_name", "phone_number", "email")
+    search_fields = ("full_name", "phone_number")
     list_filter = ("role", 'town')
 
 @admin.register(OTP)

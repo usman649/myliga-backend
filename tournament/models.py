@@ -79,7 +79,6 @@ class Club(BaseModel):
 
     name = models.CharField(max_length=255, verbose_name="Название клуба")
     logo = models.ImageField(upload_to="clubs/", blank=True, null=True, verbose_name="Логотип клуба")
-    short_description = models.TextField(verbose_name="Краткое описание клуба")
     description = RichTextUploadingField(default="", blank=True, verbose_name="Описание клуба")
     rating = models.FloatField(default=0, verbose_name="Рейтинг клуба")
 

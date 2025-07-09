@@ -21,7 +21,6 @@ class User(BaseModel):
     telegram_id = models.BigIntegerField(unique=True, verbose_name="Telegram ID")
     full_name = models.CharField(max_length=255, verbose_name="Полное имя", blank=True, null=True)
     phone_number = models.CharField(max_length=14, validators=[validate_number], verbose_name="Номер телефона")
-    email = models.EmailField(verbose_name="Электронная почта", blank=True, null=True)
     image = models.ImageField(upload_to="users/", blank=True, null=True, verbose_name="Изображение")
     town = models.CharField(max_length=255, blank=True, null=True, verbose_name="Город")
     birth_date = models.DateField(blank=True, null=True, verbose_name="Дата рождения")

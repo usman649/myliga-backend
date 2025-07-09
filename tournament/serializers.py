@@ -189,8 +189,8 @@ class ClubSerializer(serializers.ModelSerializer):
             'town',
             'region',
             'logo',
-            'short_description',
-            'rating',
+            'description',
+            'rating'
         )
 
     def get_user_position(self, obj):
@@ -268,7 +268,6 @@ class ClubUpdateSerializer(serializers.ModelSerializer):
             "town",
             "region",
             "logo",
-            "short_description",
             "description",
             "rating"
         )
@@ -284,7 +283,6 @@ class ClubCreateSerializer(serializers.ModelSerializer):
             "town",
             "region",
             "logo",
-            "short_description",
             "description"
         )
 
