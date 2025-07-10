@@ -27,6 +27,49 @@ from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSeriali
 
 class ChampionshipViewSet(ViewSet):
     @swagger_auto_schema(
+            operation_summary="Club to championship request accept",
+            operation_description="Club to championship request accept",
+            request_body=RequestsUpdateSerializer(),
+            responses={202: RequestsUpdateSerializer()},
+            tags=["Championship"]
+    )
+    def club_to_championship_request_update(self, request, pk):
+        data = request.data
+        club_to_championship_request = ClubToChampionshipRequest.objects.filter(id=pk, championship__organizer_id=request.user.id).first()
+        if not club_to_championship_request:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND)
+        
+        serializer = RequestsUpdateSerializer(data=data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+
+        statuses = {
+            True: "accepted",
+            False: "rejected"
+        }.get(serializer.validated_data.get("accepted"))
+
+        club_to_championship_request.status = statuses
+        club_to_championship_request.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
+
+    @swagger_auto_schema(
+        operation_summary="Club to championship request create",
+        operation_description="Club to championship request create",
+        request_body=ClubToChampionshipRequestCreateSerializer(),
+        responses={201: ClubToChampionshipRequestCreateSerializer()},
+        tags=["Championship"]
+    )
+    def club_to_championship_request(self, request, pk):
+        data = request.data
+        data["championship"] = pk
+        serializer = ClubToChampionshipRequestCreateSerializer(data=data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+    
+    @swagger_auto_schema(
         operation_summary="Match create",
         operation_description="Match create",
         request_body=MatchCreateSerializer(),
@@ -244,6 +287,54 @@ class ChampionshipViewSet(ViewSet):
     
 
 class ClubViewSet(ViewSet):
+    @swagger_auto_schema(
+        operation_summary="User to club requeset create",
+        operation_description="User to club requeset create",
+        request_body=UserToClubRequestCreateSerializer(),
+        responses={201: UserToClubRequestCreateSerializer()},
+        tags=["Club"]
+    )
+    def uset_to_club_request(self, request, pk):
+        user_club_request = UserToClubRequest.objects.filter(user_id=request.user.id, club_id=pk).exclude(status="rejected").first()
+        if user_club_request:
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        
+        data = request.data
+        data["user"] = request.user.id
+        data["club"] = pk
+        serializer = UserToClubRequestCreateSerializer(data=data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+    
+    @swagger_auto_schema(
+            operation_summary="User to club request accept",
+            operation_description="User to club request accept",
+            request_body=RequestsUpdateSerializer(),
+            responses={202: RequestsUpdateSerializer()},
+            tags=["Club"]
+    )
+    def user_to_club_request_update(self, request, pk):
+        data = request.data
+        user_to_club_request = UserToClubRequest.objects.filter(id=pk, club__admin_id=request.user.id).first()
+        if not user_to_club_request:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND)
+        
+        serializer = RequestsUpdateSerializer(data=data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        statuses = {
+            True: "accepted",
+            False: "rejected"
+        }.get(serializer.validated_data.get("accepted"))
+        
+        user_to_club_request.status = statuses
+        user_to_club_request.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
+    
     @swagger_auto_schema(
             operation_summary="Club update",
             operation_description="Club update",
@@ -465,7 +556,7 @@ class ClubViewSet(ViewSet):
                 description=serializer.validated_data.get("description"),
                 logo_url = logo.image,
             )
-            
+
         club_serializer = ClubSerializer(club_create, context={"request": request})
         return Response(data={"result": club_serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
 
@@ -525,97 +616,6 @@ class NotificationViewSet(ViewSet):
             }
         ]
         return Response(data={"result": result, "ok": True}, status=status.HTTP_200_OK)
-    
-    @swagger_auto_schema(
-        operation_summary="User to club requeset create",
-        operation_description="User to club requeset create",
-        request_body=UserToClubRequestCreateSerializer(),
-        responses={201: UserToClubRequestCreateSerializer()},
-        tags=["Notification"]
-    )
-    def uset_to_club_request(self, request, pk):
-        user_club_request = UserToClubRequest.objects.filter(user_id=request.user.id, club_id=pk).exclude(status="rejected").first()
-        if user_club_request:
-            return Response(status=status.HTTP_204_NO_CONTENT)
-        
-        data = request.data
-        data["user"] = request.user.id
-        data["club"] = pk
-        serializer = UserToClubRequestCreateSerializer(data=data, context={"request": request})
-        if not serializer.is_valid():
-            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
-        
-        serializer.save()
-        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
-    
-    @swagger_auto_schema(
-            operation_summary="User to club request accept",
-            operation_description="User to club request accept",
-            request_body=RequestsUpdateSerializer(),
-            responses={202: RequestsUpdateSerializer()},
-            tags=["Notification"]
-    )
-    def user_to_club_request_update(self, request, pk):
-        data = request.data
-        user_to_club_request = UserToClubRequest.objects.filter(id=pk, club__admin_id=request.user.id).first()
-        if not user_to_club_request:
-            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND)
-        
-        serializer = RequestsUpdateSerializer(data=data, context={"request": request})
-        if not serializer.is_valid():
-            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
-        
-        statuses = {
-            True: "accepted",
-            False: "rejected"
-        }.get(serializer.validated_data.get("accepted"))
-        
-        user_to_club_request.status = statuses
-        user_to_club_request.save()
-        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
-    
-    @swagger_auto_schema(
-        operation_summary="Club to championship request create",
-        operation_description="Club to championship request create",
-        request_body=ClubToChampionshipRequestCreateSerializer(),
-        responses={201: ClubToChampionshipRequestCreateSerializer()},
-        tags=["Notification"]
-    )
-    def club_to_championship_request(self, request, pk):
-        data = request.data
-        data["championship"] = pk
-        serializer = ClubToChampionshipRequestCreateSerializer(data=data, context={"request": request})
-        if not serializer.is_valid():
-            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
-        
-        serializer.save()
-        return Response(data={"result": serializer.date, "ok": True}, status=status.HTTP_201_CREATED)
-    
-    @swagger_auto_schema(
-            operation_summary="Club to championship request accept",
-            operation_description="Club to championship request accept",
-            request_body=RequestsUpdateSerializer(),
-            responses={202: RequestsUpdateSerializer()},
-            tags=["Notification"]
-    )
-    def club_to_championship_request_update(self, request, pk):
-        data = request.data
-        club_to_championship_request = ClubToChampionshipRequest.objects.filter(id=pk, championship__organizer_id=request.user.id).first()
-        if not club_to_championship_request:
-            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND)
-        
-        serializer = RequestsUpdateSerializer(data=data, context={"request": request})
-        if not serializer.is_valid():
-            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
-
-        statuses = {
-            True: "accepted",
-            False: "rejected"
-        }.get(serializer.validated_data.get("accepted"))
-
-        club_to_championship_request.status = statuses
-        club_to_championship_request.save()
-        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
 
 
 
