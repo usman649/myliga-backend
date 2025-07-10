@@ -373,7 +373,7 @@ class ClubViewSet(ViewSet):
         if not param_serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
         
-        clubs = Club.objects.filter(members__id=request.user.id)
+        clubs = Club.objects.filter(Q(admin_id=request.user.id) | Q(members__id=request.user.id)).distinct()
         return Response(data={"result": get_clubs_paginator(response_data=clubs, 
                                                             page=param_serializer.validated_data.get("page"),
                                                             page_size=param_serializer.validated_data.get("page_size"),

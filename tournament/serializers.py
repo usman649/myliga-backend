@@ -294,6 +294,7 @@ class ClubCreateSerializer(serializers.Serializer):
 class ClubDetailSerializer(serializers.ModelSerializer):
     town = TownSerializer(read_only=True)
     region = RegionSerializer(read_only=True)
+    admin = UserSerializer(read_only=True)
     user_position = serializers.SerializerMethodField()
     requested = serializers.SerializerMethodField()
 
@@ -302,6 +303,7 @@ class ClubDetailSerializer(serializers.ModelSerializer):
         model = Club
         fields = (
             'id',
+            'admin',
             'name',
             'user_position',
             'town',
