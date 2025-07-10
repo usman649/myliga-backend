@@ -282,19 +282,14 @@ class ClubUpdateSerializer(serializers.ModelSerializer):
             "rating"
         )
 
-class ClubCreateSerializer(serializers.ModelSerializer):
+class ClubCreateSerializer(serializers.Serializer):
+    name = serializers.CharField(required=True, max_length=255)
+    town = serializers.IntegerField(required=True)
+    region = serializers.IntegerField(required=True)
+    logo = serializers.ImageField(required=False)
+    logo_id = serializers.IntegerField(required=False)
+    description = serializers.CharField(required=False, allow_blank=True, default="")
 
-    class Meta:
-        model = Club
-        fields = (
-            "id",
-            "admin",
-            "name",
-            "town",
-            "region",
-            "logo_url",
-            "description"
-        )
 
 class ClubDetailSerializer(serializers.ModelSerializer):
     town = TownSerializer(read_only=True)

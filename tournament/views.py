@@ -18,6 +18,7 @@ from django.db.models import Q
 from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
+from base.models import Logo
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
@@ -438,13 +439,35 @@ class ClubViewSet(ViewSet):
     )
     def create_club(self, request):
         data = request.data
-        data["admin"] = request.user.id
         serializer = ClubCreateSerializer(data=data, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
 
-        serializer.save()
-        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+        if not serializer.validated_data.get("logo_id"):
+            club_create = Club.objects.create(
+                admin=request.user,
+                name=serializer.validated_data.get("name"),
+                region=serializer.validated_data.get("region"),
+                town=serializer.validated_data.get("town"),
+                description=serializer.validated_data.get("description"),
+                logo_url = serializer.validated_data.get("logo"),
+            )
+        else:
+            logo = Logo.objects.filter(id=serializer.validated_data.get("logo_id")).first()
+            if not logo:
+                raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Logo not found")
+            
+            club_create = Club.objects.create(
+                admin=request.user,
+                name=serializer.validated_data.get("name"),
+                region_id=serializer.validated_data.get("region"),
+                town_id=serializer.validated_data.get("town"),
+                description=serializer.validated_data.get("description"),
+                logo_url = logo.image,
+            )
+            
+        club_serializer = ClubSerializer(club_create, context={"request": request})
+        return Response(data={"result": club_serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
 
 class MatchViewSet(ViewSet):
     @swagger_auto_schema(

@@ -1,5 +1,11 @@
 from django.contrib import admin
-from .models import Region, Town, News, Event
+from .models import Region, Town, News, Event, Logo
+
+
+@admin.register(Logo)
+class LogoAdmin(admin.ModelAdmin):
+    list_display = ("id", "image")
+    list_display_links = ("id", "image")
 
 @admin.register(Region)
 class RegionAdmin(admin.ModelAdmin):

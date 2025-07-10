@@ -89,17 +89,14 @@ class Club(BaseModel):
         verbose_name = "Клуб"
         verbose_name_plural = "Клубы"
         ordering = ("-created_at",)
-        unique_together = (
-            ("name", "region", "town")
-        )
 
 class Match(BaseModel):
     host_club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="host_club", verbose_name="Домашняя команда")
     guest_club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="guest_club", verbose_name="Гостевая команда")
     championship = models.ForeignKey(Championship, on_delete=models.CASCADE, related_name="matches", verbose_name="Чемпионат")
     match_date = models.DateTimeField(verbose_name="Дата матча")
-    host_team_score = models.PositiveIntegerField(blank=True, null=True, verbose_name="Счет домашней команды")
-    guest_team_score = models.PositiveIntegerField(blank=True, null=True, verbose_name="Счет гостевой команды")
+    host_team_score = models.PositiveIntegerField(default=0, verbose_name="Счет домашней команды")
+    guest_team_score = models.PositiveIntegerField(default=0, verbose_name="Счет гостевой команды")
     yellow_card_players = models.ManyToManyField(User, related_name="yellow_card_players", blank=True, verbose_name="Игроки с желтой карточкой")
     red_card_players = models.ManyToManyField(User, related_name="red_card_players", blank=True, verbose_name="Игроки с красной карточкой")
     is_completed = models.BooleanField(default=False, verbose_name="Матч завершен")
