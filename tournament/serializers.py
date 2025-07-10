@@ -469,7 +469,7 @@ class ClubsParamSerializer(PaginationSerializer):
     sortBy = serializers.CharField(
         required=False,
     )
-    region = serializers.IntegerField(
+    region_id = serializers.IntegerField(
         required=False,
     )
 

@@ -484,7 +484,7 @@ class ClubViewSet(ViewSet):
             openapi.Parameter(
                 name='sortBy', in_=openapi.IN_QUERY, description='Club rating', type=openapi.TYPE_STRING),
             openapi.Parameter(
-                name='region', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_INTEGER),
+                name='region_id', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_INTEGER),
         ],
         responses={200: ClubSerializer(many=True)},
         tags=["Club"]
