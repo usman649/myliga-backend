@@ -14,7 +14,7 @@ class ChampionshipClubTableSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "name",
-            "logo"
+            "logo_url"
         )
 
 class ChampionshipClubRatingTableSerializer(serializers.ModelSerializer):
@@ -42,7 +42,7 @@ class ChampionshipClubSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "name",
-            "logo",
+            "logo_url",
             "region",
             "town",
             "rating",
@@ -91,7 +91,7 @@ class ChampionshipSerializer(serializers.ModelSerializer):
             'region',
             'town',
             'name',
-            'logo',
+            'logo_url',
             'status'
         )
 
@@ -106,7 +106,7 @@ class ChampionshipUpdateSerializer(serializers.ModelSerializer):
             "description",
             "participants_quantity",
             "championship_format",
-            "logo",
+            "logo_url",
             "rules",
             "start_date",
             "end_date",
@@ -126,7 +126,7 @@ class ChapmionshipCreateSerializer(serializers.ModelSerializer):
             "description",
             "participants_quantity",
             "championship_format",
-            "logo",
+            "logo_url",
             "rules",
             "start_date",
             "end_date",
@@ -145,7 +145,7 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
             'name',
             'description',
             'rules',
-            'logo',
+            'logo_url',
             'participants_quantity',
             'championship_format',
             'start_date',
@@ -189,7 +189,7 @@ class ClubSerializer(serializers.ModelSerializer):
             'name',
             'town',
             'region',
-            'logo',
+            'logo_url',
             'join_request',
             'description',
             'rating'
@@ -222,7 +222,7 @@ class ClubChampionshipSerializer(serializers.ModelSerializer):
             'name',
             'region',
             'town',
-            'logo',
+            'logo_url',
             'start_date',
             'end_date',
             'status',
@@ -277,7 +277,7 @@ class ClubUpdateSerializer(serializers.ModelSerializer):
             "name",
             "town",
             "region",
-            "logo",
+            "logo_url",
             "description",
             "rating"
         )
@@ -292,7 +292,7 @@ class ClubCreateSerializer(serializers.ModelSerializer):
             "name",
             "town",
             "region",
-            "logo",
+            "logo_url",
             "description"
         )
 
@@ -311,7 +311,7 @@ class ClubDetailSerializer(serializers.ModelSerializer):
             'user_position',
             'town',
             'region',
-            'logo',
+            'logo_url',
             'description',
             'rating',
             'requested'
