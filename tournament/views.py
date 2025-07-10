@@ -330,6 +330,11 @@ class ClubViewSet(ViewSet):
             True: "accepted",
             False: "rejected"
         }.get(serializer.validated_data.get("accepted"))
+
+        if statuses == "accepted":
+            club = user_to_club_request.club
+            club.members.add(user_to_club_request.user)
+            club.save()
         
         user_to_club_request.status = statuses
         user_to_club_request.save()
@@ -494,7 +499,7 @@ class ClubViewSet(ViewSet):
             filters &= Q(name__icontains=param_serializer.validated_data.get("q"))
 
         if param_serializer.validated_data.get("region"):
-            filters &= Q(region__name__icontains=param_serializer.validated_data.get("region"))
+            filters &= Q(region__id=param_serializer.validated_data.get("region"))
         
         sort_by = {
             "rateAsc": "rating",
@@ -542,7 +547,7 @@ class ClubViewSet(ViewSet):
                 town_id=serializer.validated_data.get("town"),
                 description=serializer.validated_data.get("description"),
                 logo_url = serializer.validated_data.get("logo"),
-            )
+            ).members.add(request.user)
         else:
             logo = Logo.objects.filter(id=serializer.validated_data.get("logo_id")).first()
             if not logo:
@@ -555,7 +560,7 @@ class ClubViewSet(ViewSet):
                 town_id=serializer.validated_data.get("town"),
                 description=serializer.validated_data.get("description"),
                 logo_url = logo.image,
-            )
+            ).members.add(request.user)
 
         club_serializer = ClubSerializer(club_create, context={"request": request})
         return Response(data={"result": club_serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
