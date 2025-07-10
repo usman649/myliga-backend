@@ -34,7 +34,7 @@ error_messages = {
     7: {"result": "User Does not exist", "http_status": status.HTTP_400_BAD_REQUEST},
     8: {"result": "Incorrect password", "http_status": status.HTTP_400_BAD_REQUEST},
     9: {"result": "User Blocked, Contact admins", "http_status": status.HTTP_400_BAD_REQUEST},
-    10: {"result": "You already have 3 attempts, please return after 12 times",
+    10: {"result": "You already have 3 attempts, please return after 12 hours",
          "http_status": status.HTTP_400_BAD_REQUEST},
     11: {"result": "Otp_key does not exist", "http_status": status.HTTP_400_BAD_REQUEST},
     12: {"result": "incorrect otp_code", "http_status": status.HTTP_400_BAD_REQUEST},
