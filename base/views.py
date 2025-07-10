@@ -72,6 +72,21 @@ class BaseViewSet(ViewSet):
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
     @swagger_auto_schema(
+            operation_summary="Region towns list",
+            operation_description="Region towns list",
+            responses={200: TownSerializer(many=True)},
+            tags=["Region"]
+    )
+    def region_towns_list(self, request, pk):
+        region = Region.objects.filter(id=pk).first()
+        if not region:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND)
+        
+        towns = Town.objects.filter(region_id=pk)
+        serializer = TownSerializer(towns, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
         operation_summary="Towns list",
         operation_description="Towns list",
         responses={200: TownSerializer(many=True)},
