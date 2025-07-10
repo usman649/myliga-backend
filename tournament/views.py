@@ -538,8 +538,8 @@ class ClubViewSet(ViewSet):
             club_create = Club.objects.create(
                 admin=request.user,
                 name=serializer.validated_data.get("name"),
-                region=serializer.validated_data.get("region"),
-                town=serializer.validated_data.get("town"),
+                region_id=serializer.validated_data.get("region"),
+                town_id=serializer.validated_data.get("town"),
                 description=serializer.validated_data.get("description"),
                 logo_url = serializer.validated_data.get("logo"),
             )
