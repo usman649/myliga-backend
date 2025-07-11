@@ -36,6 +36,8 @@ class ChampionshipClubRatingTableSerializer(serializers.ModelSerializer):
         )
 
 class ChampionshipClubSerializer(serializers.ModelSerializer):
+    region = RegionSerializer(read_only=True)
+    town = TownSerializer(read_only=True)
 
     class Meta:
         model = Club
@@ -84,6 +86,8 @@ class ChampionshipFormatSerializer(serializers.ModelSerializer):
         )
 
 class ChampionshipSerializer(serializers.ModelSerializer):
+    region = RegionSerializer(read_only=True)
+    town = TownSerializer(read_only=True)
     class Meta:
         model = Championship
         fields = (
@@ -134,6 +138,8 @@ class ChapmionshipCreateSerializer(serializers.ModelSerializer):
 
 class ChampionshipDetailSerializer(serializers.ModelSerializer):
     organizer = UserSerializer(read_only=True)
+    region = RegionSerializer(read_only=True)
+    town = TownSerializer(read_only=True)
 
     class Meta:
         model = Championship
