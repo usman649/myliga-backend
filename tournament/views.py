@@ -22,7 +22,7 @@ from base.models import Logo
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
-    ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer
+    ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -55,13 +55,19 @@ class ChampionshipViewSet(ViewSet):
     @swagger_auto_schema(
         operation_summary="Club to championship request create",
         operation_description="Club to championship request create",
-        request_body=ClubToChampionshipRequestCreateSerializer(),
+        request_body=ClubToChampionshipRequestCreateSwaggerSerializer(),
         responses={201: ClubToChampionshipRequestCreateSerializer()},
         tags=["Championship"]
     )
     def club_to_championship_request(self, request, pk):
-        data = request.data
-        data["championship"] = pk
+        body_serializer = ClubToChampionshipRequestCreateSwaggerSerializer(data=request.data)
+        if not body_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=body_serializer.errors)
+        
+        data = {
+            "club": body_serializer.validated_data.get("club_id"),
+            "championship": pk
+        }
         serializer = ClubToChampionshipRequestCreateSerializer(data=data, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)

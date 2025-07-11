@@ -457,6 +457,10 @@ class ClubToChampionshipRequestSerializer(serializers.ModelSerializer):
             'status'
         )
 
+
+class ClubToChampionshipRequestCreateSwaggerSerializer(serializers.Serializer):
+    club_id = serializers.IntegerField(required=True, help_text="ID of the club to join the championship")
+
 class ClubToChampionshipRequestCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClubToChampionshipRequest
