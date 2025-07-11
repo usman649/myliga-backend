@@ -249,7 +249,7 @@ class ChampionshipViewSet(ViewSet):
             openapi.Parameter(
                 name='q', in_=openapi.IN_QUERY, description='Search query', type=openapi.TYPE_STRING),
             openapi.Parameter(
-                name='region', in_=openapi.IN_QUERY, description='Region', type=openapi.TYPE_INTEGER),
+                name='region_id', in_=openapi.IN_QUERY, description='Id of the region', type=openapi.TYPE_INTEGER),
             openapi.Parameter(
                 name='status', in_=openapi.IN_QUERY, description='Status', type=openapi.TYPE_STRING),
         ],
@@ -265,8 +265,8 @@ class ChampionshipViewSet(ViewSet):
         if param_serializer.validated_data.get("q"):
             filters &= Q(name__icontains=param_serializer.validated_data.get("q"))
 
-        if param_serializer.validated_data.get("region"):
-            filters &= Q(region__name__icontains=param_serializer.validated_data.get("region"))
+        if param_serializer.validated_data.get("region_id"):
+            filters &= Q(region__id=param_serializer.validated_data.get("region_id"))
 
         if param_serializer.validated_data.get("status"):
             filters &= Q(status=param_serializer.validated_data.get("status"))
@@ -504,8 +504,8 @@ class ClubViewSet(ViewSet):
         if param_serializer.validated_data.get("q"):
             filters &= Q(name__icontains=param_serializer.validated_data.get("q"))
 
-        if param_serializer.validated_data.get("region"):
-            filters &= Q(region__id=param_serializer.validated_data.get("region"))
+        if param_serializer.validated_data.get("region_id"):
+            filters &= Q(region__id=param_serializer.validated_data.get("region_id"))
         
         sort_by = {
             "rateAsc": "rating",

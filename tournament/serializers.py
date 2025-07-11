@@ -167,7 +167,7 @@ class ChampionshipsParamSerializer(PaginationSerializer):
     q = serializers.CharField(
         required=False,
     )
-    region = serializers.IntegerField(
+    region_id = serializers.IntegerField(
         required=False,
     )
     status = serializers.ChoiceField(
