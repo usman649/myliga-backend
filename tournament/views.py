@@ -47,6 +47,11 @@ class ChampionshipViewSet(ViewSet):
             True: "accepted",
             False: "rejected"
         }.get(serializer.validated_data.get("accepted"))
+        if statuses == "accepted":
+            championship = club_to_championship_request.championship
+            club = club_to_championship_request.club
+            club.championships.add(championship)
+            club.save()
 
         club_to_championship_request.status = statuses
         club_to_championship_request.save()
@@ -63,6 +68,10 @@ class ChampionshipViewSet(ViewSet):
         body_serializer = ClubToChampionshipRequestCreateSwaggerSerializer(data=request.data)
         if not body_serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=body_serializer.errors)
+        
+        club = Club.objects.filter(id=body_serializer.validated_data.get("club_id"), admin_id=request.user.id).first()
+        if not club:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Club not found or you are not the admin of this club")
         
         data = {
             "club": body_serializer.validated_data.get("club_id"),
