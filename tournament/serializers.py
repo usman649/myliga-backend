@@ -202,6 +202,8 @@ class ClubSerializer(serializers.ModelSerializer):
     
     def get_join_request(self, obj):
         user = self.context["request"].user
+        if user.id == obj.admin.id:
+            return "accepted"
         user_to_club_request = UserToClubRequest.objects.filter(user_id=user.id, club_id=obj.id).first()
         if user_to_club_request:
             return user_to_club_request.status
