@@ -128,7 +128,6 @@ class ChampionshipUpdateSerializer(serializers.ModelSerializer):
         )
 
 class ChapmionshipCreateSerializer(serializers.ModelSerializer):
-    organizer = UserSerializer(read_only=True)
     class Meta:
         model = Championship
         fields = (
