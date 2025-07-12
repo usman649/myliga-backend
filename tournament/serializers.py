@@ -88,7 +88,7 @@ class ChampionshipFormatSerializer(serializers.ModelSerializer):
 class ChampionshipSerializer(serializers.ModelSerializer):
     region = RegionSerializer(read_only=True)
     town = TownSerializer(read_only=True)
-    join_request = serializers.SerializerMethodField()
+    join_request_status = serializers.SerializerMethodField()
     class Meta:
         model = Championship
         fields = (
@@ -98,11 +98,11 @@ class ChampionshipSerializer(serializers.ModelSerializer):
             'name',
             'logo_url',
             'status',
-            'join_request'
+            'join_request_status'
         )
 
 
-    def get_join_request(self, obj):
+    def get_join_request_status(self, obj):
         user = self.context["request"].user
         club_to_championship_request = ClubToChampionshipRequest.objects.filter(club__admin_id=user.id, championship_id=obj.id).first()
         if club_to_championship_request:
@@ -119,7 +119,7 @@ class ChampionshipUpdateSerializer(serializers.ModelSerializer):
             "name",
             "description",
             "participants_quantity",
-            "championship_format",
+            "format",
             "logo_url",
             "rules",
             "start_date",
@@ -139,7 +139,7 @@ class ChapmionshipCreateSerializer(serializers.ModelSerializer):
             "name",
             "description",
             "participants_quantity",
-            "championship_format",
+            "format",
             "logo_url",
             "rules",
             "start_date",
@@ -150,7 +150,7 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
     organizer = UserSerializer(read_only=True)
     region = RegionSerializer(read_only=True)
     town = TownSerializer(read_only=True)
-    join_request = serializers.SerializerMethodField()
+    join_request_status = serializers.SerializerMethodField()
 
     class Meta:
         model = Championship
@@ -163,15 +163,15 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
             'description',
             'rules',
             'logo_url',
-            'join_request',
+            'join_request_status',
             'participants_quantity',
-            'championship_format',
+            'format',
             'start_date',
             'end_date',
             'status'
         )
 
-    def get_join_request(self, obj):
+    def get_join_request_status(self, obj):
         user = self.context["request"].user
         club_to_championship_request = ClubToChampionshipRequest.objects.filter(club__admin_id=user.id, championship_id=obj.id).first()
         if club_to_championship_request:
@@ -204,7 +204,7 @@ class ClubSerializer(serializers.ModelSerializer):
     town = TownSerializer(read_only=True)
     region = RegionSerializer(read_only=True)
     user_position = serializers.SerializerMethodField()
-    join_request = serializers.SerializerMethodField()
+    join_request_status = serializers.SerializerMethodField()
 
     class Meta:
         model = Club
@@ -215,7 +215,7 @@ class ClubSerializer(serializers.ModelSerializer):
             'town',
             'region',
             'logo_url',
-            'join_request',
+            'join_request_status',
             'description',
             'rating'
         )
@@ -225,7 +225,7 @@ class ClubSerializer(serializers.ModelSerializer):
         user = self.context["request"].user
         return getattr(user, "field_position", None)
     
-    def get_join_request(self, obj):
+    def get_join_request_status(self, obj):
         user = self.context["request"].user
         if user.id == obj.admin.id:
             return "accepted"
@@ -323,7 +323,7 @@ class ClubDetailSerializer(serializers.ModelSerializer):
     region = RegionSerializer(read_only=True)
     admin = UserSerializer(read_only=True)
     user_position = serializers.SerializerMethodField()
-    join_request = serializers.SerializerMethodField()
+    join_request_status = serializers.SerializerMethodField()
 
 
     class Meta:
@@ -338,7 +338,7 @@ class ClubDetailSerializer(serializers.ModelSerializer):
             'logo_url',
             'description',
             'rating',
-            'join_request'
+            'join_request_status'
         )
 
     def get_user_position(self, obj):
@@ -346,7 +346,7 @@ class ClubDetailSerializer(serializers.ModelSerializer):
         if obj.members.filter(id=user.id).exists():
             return getattr(user, "field_position", None)
         
-    def get_join_request(self, obj):
+    def get_join_request_status(self, obj):
         user = self.context["request"].user
         if user.id == obj.admin.id:
             return "accepted"

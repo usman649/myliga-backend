@@ -36,7 +36,7 @@ class Championship(BaseModel):
 
     region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="tournament_region", verbose_name="Регион")
     town = models.ForeignKey(Town, on_delete=models.CASCADE, blank=True, null=True, related_name="tournament_town", verbose_name="Город")
-    championship_format = models.ForeignKey(ChampionshipFormat, on_delete=models.CASCADE, verbose_name="Формат чемпионата")
+    format = models.ForeignKey(ChampionshipFormat, on_delete=models.CASCADE, verbose_name="Формат чемпионата")
 
     
     
