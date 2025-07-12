@@ -84,3 +84,15 @@ class Logo(BaseModel):
         verbose_name = "Логотип"
         verbose_name_plural = "Логотипы"
         ordering = ("-created_at",)
+
+class ChampionshipLogo(BaseModel):
+    image = models.ImageField(upload_to="championships/logos/", verbose_name="Логотип чемпионата")
+    is_active = models.BooleanField(default=True, verbose_name="Активно")
+
+    def __str__(self):
+        return str(self.id)
+    
+    class Meta:
+        verbose_name = "Логотип чемпионата"
+        verbose_name_plural = "Логотипы чемпионатов"
+        ordering = ("-created_at",)

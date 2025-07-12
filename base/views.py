@@ -1,6 +1,7 @@
 from rest_framework.viewsets import ViewSet
-from .serializers import RegionSerializer, TownSerializer, NewsSerializer, EventSerializer, PaginationSerializer, LogoSerializer
-from .models import Region, Town, News, Event, Logo
+from .serializers import RegionSerializer, TownSerializer, NewsSerializer, EventSerializer, PaginationSerializer, LogoSerializer, \
+    ChampionshipLogoSerializer
+from .models import Region, Town, News, Event, Logo, ChampionshipLogo
 from rest_framework.response import Response
 from rest_framework import status
 from exceptions.error_exceptions import CustomApiException
@@ -95,6 +96,17 @@ class BaseViewSet(ViewSet):
     def towns_list(self, request):
         towns = Town.objects.all()
         serializer = TownSerializer(towns, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
+        operation_summary="Championship logos list",
+        operation_description="Championship logos list",
+        responses={200: ChampionshipLogoSerializer(many=True)},
+        tags=["Logo"]
+    )
+    def championship_logos_list(self, request):
+        logos = ChampionshipLogo.objects.filter(is_active=True)
+        serializer = ChampionshipLogoSerializer(logos, many=True, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
 
 

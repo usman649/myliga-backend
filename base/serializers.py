@@ -1,10 +1,16 @@
 from rest_framework import serializers
-from .models import Region, Town, News, Event, Notification
+from .models import Region, Town, News, Event, Notification, Logo, ChampionshipLogo
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
-from .models import Logo
 from config import settings
 
+class ChampionshipLogoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ChampionshipLogo
+        fields = (
+            'id',
+            'image',
+        )
 
 class LogoSerializer(serializers.ModelSerializer):
     class Meta:
