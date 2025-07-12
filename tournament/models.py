@@ -14,8 +14,8 @@ REQUEST_CHOICES = (
 
 TOURNAMENT_STATUS_CHOICES = (
     ("upcoming", "Upcoming"),
-    ("in_process", "In Process"),
-    ("completed", "Completed")
+    ("ongoing", "Ongoing"),
+    ("finished", "Finished")
 )    
 
 class ChampionshipFormat(BaseModel):
