@@ -88,6 +88,7 @@ class ChampionshipFormatSerializer(serializers.ModelSerializer):
 class ChampionshipSerializer(serializers.ModelSerializer):
     region = RegionSerializer(read_only=True)
     town = TownSerializer(read_only=True)
+    join_request = serializers.SerializerMethodField()
     class Meta:
         model = Championship
         fields = (
@@ -96,8 +97,17 @@ class ChampionshipSerializer(serializers.ModelSerializer):
             'town',
             'name',
             'logo_url',
-            'status'
+            'status',
+            'join_request'
         )
+
+
+    def get_join_request(self, obj):
+        user = self.context["request"].user
+        club_to_championship_request = ClubToChampionshipRequest.objects.filter(club__admin_id=user.id, championship_id=obj.id).first()
+        if club_to_championship_request:
+            return club_to_championship_request.status
+        return "initial"
 
 class ChampionshipUpdateSerializer(serializers.ModelSerializer):
     class Meta:
@@ -140,6 +150,7 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
     organizer = UserSerializer(read_only=True)
     region = RegionSerializer(read_only=True)
     town = TownSerializer(read_only=True)
+    join_request = serializers.SerializerMethodField()
 
     class Meta:
         model = Championship
@@ -152,12 +163,20 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
             'description',
             'rules',
             'logo_url',
+            'join_request',
             'participants_quantity',
             'championship_format',
             'start_date',
             'end_date',
             'status'
         )
+
+    def get_join_request(self, obj):
+        user = self.context["request"].user
+        club_to_championship_request = ClubToChampionshipRequest.objects.filter(club__admin_id=user.id, championship_id=obj.id).first()
+        if club_to_championship_request:
+            return club_to_championship_request.status
+        return "initial"
 
 class ChampionshipMatchParamSerializer(PaginationSerializer):
     status = serializers.BooleanField(required=False)
