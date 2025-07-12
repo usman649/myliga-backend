@@ -53,6 +53,11 @@ class ChampionshipViewSet(ViewSet):
             club.championships.add(championship)
             club.save()
 
+            ClubRating.objects.create(
+                club=club,
+                championship=championship
+            )
+
         club_to_championship_request.status = statuses
         club_to_championship_request.save()
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
