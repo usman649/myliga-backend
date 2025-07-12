@@ -28,7 +28,6 @@ class Town(BaseModel):
 
 class News(BaseModel):
     title = models.CharField(max_length=255, verbose_name="Заголовок")
-    short_description = models.TextField(verbose_name="Краткое описание")
     description = RichTextUploadingField(verbose_name="Описание")
     image = models.ImageField(upload_to="news/", verbose_name="Изображение")
     is_active = models.BooleanField(default=True, verbose_name="Активно")

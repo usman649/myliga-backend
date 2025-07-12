@@ -14,7 +14,6 @@ class TownOptions(TranslationOptions):
 class NewsOptions(TranslationOptions):
     fields = (
         "title",
-        "short_description",
         "description"
     )
 
