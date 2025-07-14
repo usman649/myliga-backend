@@ -308,6 +308,30 @@ class ChampionshipViewSet(ViewSet):
 
 class ClubViewSet(ViewSet):
     @swagger_auto_schema(
+            operation_summary="Admin clubs list",
+            operation_description="Admin clubs list",
+            manual_parameters=[
+            openapi.Parameter(
+                name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+            ],
+            responses={200: ClubSerializer(many=True)},
+            tags=["Club"]
+    )
+    def admin_clubs_list(self, request):
+        params = request.query_params
+        param_serializer = PaginationSerializer(data=params, context={"request": request})
+        if not param_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
+        
+        clubs = Club.objects.filter(admin_id=request.user.id)
+        return Response(data={"result": get_clubs_paginator(response_data=clubs, 
+                                                            page=param_serializer.validated_data.get("page"),
+                                                            page_size=param_serializer.validated_data.get("page_size"),
+                                                            context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(
         operation_summary="User to club requeset create",
         operation_description="User to club requeset create",
         request_body=UserToClubRequestCreateSerializer(),
