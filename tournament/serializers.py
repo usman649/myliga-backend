@@ -128,13 +128,13 @@ class ChampionshipUpdateSerializer(serializers.ModelSerializer):
         )
 
 
-class ChampionshipCreateSerializer(serializers.ModelSerializer):
+class ChampionshipCreateSerializer(serializers.Serializer):
     region = serializers.IntegerField(required=False)
     town = serializers.IntegerField(required=False)
     name = serializers.CharField(required=True)
     description = serializers.CharField(required=False, allow_blank=True)
     participants_quantity = serializers.IntegerField(required=False, default=0)
-    format = serializers.IntagerField(required=True)
+    format = serializers.IntegerField(required=True)
     logo_id = serializers.IntegerField(required=False)
     logo_url = serializers.ImageField(required=False)
     rules = serializers.CharField(required=False, allow_blank=True)

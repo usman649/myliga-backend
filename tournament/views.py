@@ -20,7 +20,7 @@ from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
 from base.models import Logo, ChampionshipLogo
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
-    ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
+    ChampionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
     ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer
 
@@ -216,13 +216,13 @@ class ChampionshipViewSet(ViewSet):
     @swagger_auto_schema(
             operation_summary="Create championship",
             operation_description="Create championship",
-            request_body=ChapmionshipCreateSerializer(),
+            request_body=ChampionshipCreateSerializer(),
             responses={201: ChampionshipSerializer()},
             tags=["Championship"]
     )
     def create_championship(self, request):
         data = request.data
-        serializer = ChapmionshipCreateSerializer(data=data, context={"request": request})
+        serializer = ChampionshipCreateSerializer(data=data, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
 
