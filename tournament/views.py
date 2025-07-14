@@ -18,7 +18,7 @@ from django.db.models import Q
 from authentication.models import User
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer
-from base.models import Logo
+from base.models import Logo, ChampionshipLogo
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChapmionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
@@ -222,13 +222,46 @@ class ChampionshipViewSet(ViewSet):
     )
     def create_championship(self, request):
         data = request.data
-        data["organizer"] = request.user.id
         serializer = ChapmionshipCreateSerializer(data=data, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
 
-        serializer.save()
-        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+        if not serializer.validated_data.get("logo_id"):
+            championship_create = Championship.objects.create(
+                organizer=request.user,
+                name=serializer.validated_data.get("name"),
+                region_id=serializer.validated_data.get("region"),
+                town_id=serializer.validated_data.get("town"),
+                description=serializer.validated_data.get("description"),
+                participants_quantity=serializer.validated_data.get("participants_quantity"),
+                format=serializer.validated_data.get("format"),
+                logo_url=serializer.validated_data.get("logo_url"),
+                rules=serializer.validated_data.get("rules"),
+                start_date=serializer.validated_data.get("start_date"),
+                end_date=serializer.validated_data.get("end_date"),
+
+            )
+        
+        else:
+            logo = ChampionshipLogo.objects.filter(id=serializer.validated_data.get("logo_id")).first()
+            if not logo:
+                raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Logo not found")
+            
+            championship_create = Championship.objects.create(
+                organizer=request.user,
+                name=serializer.validated_data.get("name"),
+                region_id=serializer.validated_data.get("region"),
+                town_id=serializer.validated_data.get("town"),
+                description=serializer.validated_data.get("description"),
+                participants_quantity=serializer.validated_data.get("participants_quantity"),
+                format=serializer.validated_data.get("format"),
+                logo_url=logo.image,
+                rules=serializer.validated_data.get("rules"),
+                start_date=serializer.validated_data.get("start_date"),
+                end_date=serializer.validated_data.get("end_date"),
+            )
+        championship_serializer = ChampionshipSerializer(championship_create, context={"request": request})
+        return Response(data={"result": championship_serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
     
     @swagger_auto_schema(
             operation_summary="Update championship",

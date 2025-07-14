@@ -127,23 +127,19 @@ class ChampionshipUpdateSerializer(serializers.ModelSerializer):
             "status"
         )
 
-class ChapmionshipCreateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Championship
-        fields = (
-            "id",
-            "organizer",
-            "region",
-            "town",
-            "name",
-            "description",
-            "participants_quantity",
-            "format",
-            "logo_url",
-            "rules",
-            "start_date",
-            "end_date",
-        )
+
+class ChampionshipCreateSerializer(serializers.ModelSerializer):
+    region = serializers.IntegerField(required=False)
+    town = serializers.IntegerField(required=False)
+    name = serializers.CharField(required=True)
+    description = serializers.CharField(required=False, allow_blank=True)
+    participants_quantity = serializers.IntegerField(required=False, default=0)
+    format = serializers.IntagerField(required=True)
+    logo_id = serializers.IntegerField(required=False)
+    logo_url = serializers.ImageField(required=False)
+    rules = serializers.CharField(required=False, allow_blank=True)
+    start_date = serializers.DateField(required=True)
+    end_date = serializers.DateField(required=True)
 
 class ChampionshipDetailSerializer(serializers.ModelSerializer):
     organizer = UserSerializer(read_only=True)
