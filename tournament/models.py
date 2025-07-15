@@ -27,7 +27,7 @@ class ChampionshipFormat(BaseModel):
     description = RichTextUploadingField(verbose_name="Описание")
 
     def __str__(self):
-        return self.name
+        return str(self.id)
     
     class Meta:
         verbose_name = "Формат чемпионата"
