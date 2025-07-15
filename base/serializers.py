@@ -67,7 +67,8 @@ class NewsSerializer(serializers.ModelSerializer):
             'id',
             'title',
             'description',
-            'image'
+            'image',
+            'created_at'
         )
 
 class EventSerializer(serializers.ModelSerializer):
