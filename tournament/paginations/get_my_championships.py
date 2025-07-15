@@ -1,4 +1,4 @@
-from tournament.serializers import MyChampionshipClubRatingSerializer
+from tournament.serializers import MyChampionshipSerializer
 from django.core.paginator import Paginator
 from django.db.models import Count
 
@@ -16,6 +16,6 @@ def get_my_championships_paginator(context: dict, response_data ,page: int, page
         "first": not championships_page.has_previous(),
         "last": not championships_page.has_next(),
         "empty": total_count == 0,
-        "content": MyChampionshipClubRatingSerializer(championships_page, many=True, context=context).data,
+        "content": MyChampionshipSerializer(championships_page, many=True, context=context).data,
     }
     return responses
