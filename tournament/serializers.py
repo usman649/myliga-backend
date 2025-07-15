@@ -135,6 +135,8 @@ class ChampionshipSerializer(serializers.ModelSerializer):
 
     def get_join_request_status(self, obj):
         user = self.context["request"].user
+        if user.id == obj.organizer.id:
+            return "accepted"
         club_to_championship_request = ClubToChampionshipRequest.objects.filter(club__admin_id=user.id, championship_id=obj.id).first()
         if club_to_championship_request:
             return club_to_championship_request.status
@@ -193,6 +195,8 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
 
     def get_join_request_status(self, obj):
         user = self.context["request"].user
+        if user.id == obj.organizer.id:
+            return "accepted"
         club_to_championship_request = ClubToChampionshipRequest.objects.filter(club__admin_id=user.id, championship_id=obj.id).first()
         if club_to_championship_request:
             return club_to_championship_request.status
