@@ -150,11 +150,16 @@ class ChampionshipViewSet(ViewSet):
     @swagger_auto_schema(
             operation_summary="Championship format",
             operation_description="Championship format",
+            manual_parameters=[
+            openapi.Parameter(
+                name='name', in_=openapi.IN_QUERY, description='Championship format name', type=openapi.TYPE_STRING)
+            ],
             responses={200: ChampionshipFormatSerializer()},
             tags=["Championship"]
     )
-    def chamionship_format(self, request, pk):
-        championship_format = ChampionshipFormat.objects.filter(id=pk).first()
+    def chamionship_format(self, request):
+        name = request.query_params.get("name")
+        championship_format = ChampionshipFormat.objects.filter(name=name).first()
         serializer = ChampionshipFormatSerializer(championship_format, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
 
@@ -234,10 +239,8 @@ class ChampionshipViewSet(ViewSet):
                 region_id=serializer.validated_data.get("region"),
                 town_id=serializer.validated_data.get("town"),
                 description=serializer.validated_data.get("description"),
-                participants_quantity=serializer.validated_data.get("participants_quantity"),
                 format=serializer.validated_data.get("format"),
                 logo_url=serializer.validated_data.get("logo_url"),
-                rules=serializer.validated_data.get("rules"),
                 start_date=serializer.validated_data.get("start_date"),
                 end_date=serializer.validated_data.get("end_date"),
 
@@ -254,10 +257,8 @@ class ChampionshipViewSet(ViewSet):
                 region_id=serializer.validated_data.get("region"),
                 town_id=serializer.validated_data.get("town"),
                 description=serializer.validated_data.get("description"),
-                participants_quantity=serializer.validated_data.get("participants_quantity"),
                 format=serializer.validated_data.get("format"),
                 logo_url=logo.image,
-                rules=serializer.validated_data.get("rules"),
                 start_date=serializer.validated_data.get("start_date"),
                 end_date=serializer.validated_data.get("end_date"),
             )

@@ -4,7 +4,7 @@ from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer, TownSerializer, RegionSerializer
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
-from .models import TOURNAMENT_STATUS_CHOICES
+from .models import TOURNAMENT_STATUS_CHOICES, CHAMPIONSHIP_FORMAT_CHOICES
 from django.db.models import Q
 from config import settings
 
@@ -149,10 +149,8 @@ class ChampionshipUpdateSerializer(serializers.ModelSerializer):
             "town",
             "name",
             "description",
-            "participants_quantity",
             "format",
             "logo_url",
-            "rules",
             "start_date",
             "end_date",
             "status"
@@ -164,11 +162,9 @@ class ChampionshipCreateSerializer(serializers.Serializer):
     town = serializers.IntegerField(required=False)
     name = serializers.CharField(required=True)
     description = serializers.CharField(required=False, allow_blank=True)
-    participants_quantity = serializers.IntegerField(required=False, default=0)
-    format = serializers.IntegerField(required=True)
+    format = serializers.ChoiceField(choices=CHAMPIONSHIP_FORMAT_CHOICES, required=True)
     logo_id = serializers.IntegerField(required=False)
     logo_url = serializers.ImageField(required=False)
-    rules = serializers.CharField(required=False, allow_blank=True)
     start_date = serializers.DateField(required=True)
     end_date = serializers.DateField(required=True)
 
@@ -187,10 +183,8 @@ class ChampionshipDetailSerializer(serializers.ModelSerializer):
             'town',
             'name',
             'description',
-            'rules',
             'logo_url',
             'join_request_status',
-            'participants_quantity',
             'format',
             'start_date',
             'end_date',

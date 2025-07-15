@@ -18,8 +18,12 @@ TOURNAMENT_STATUS_CHOICES = (
     ("finished", "Finished")
 )    
 
+CHAMPIONSHIP_FORMAT_CHOICES = (
+    ("double_round_robin", "DOUBLE ROUND ROBIN"),
+)
+
 class ChampionshipFormat(BaseModel):
-    name = models.CharField(max_length=150, verbose_name="Название")
+    name = models.CharField(choices=CHAMPIONSHIP_FORMAT_CHOICES, default=CHAMPIONSHIP_FORMAT_CHOICES, verbose_name="Название")
     description = RichTextUploadingField(verbose_name="Описание")
 
     def __str__(self):
@@ -36,14 +40,11 @@ class Championship(BaseModel):
 
     region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="tournament_region", verbose_name="Регион")
     town = models.ForeignKey(Town, on_delete=models.CASCADE, blank=True, null=True, related_name="tournament_town", verbose_name="Город")
-    format = models.ForeignKey(ChampionshipFormat, on_delete=models.CASCADE, verbose_name="Формат чемпионата")
+    format = models.CharField(choices=CHAMPIONSHIP_FORMAT_CHOICES, default="double_round_robin", verbose_name="Формат чемпионата")
 
-    
     
     name = models.CharField(max_length=255, verbose_name="Название турнира")
     description = models.TextField(default="", blank=True, verbose_name="Описание турнира")
-    rules = RichTextField(default="", blank=True, verbose_name="Правила турнира")
-    participants_quantity = models.PositiveIntegerField(default=0, verbose_name="Количество участников")
     logo_url = models.ImageField(upload_to="championships/", verbose_name="Логотип чемпионата")
     start_date = models.DateField(verbose_name="Дата начала")
     end_date = models.DateField(verbose_name="Дата окончания")
