@@ -113,7 +113,7 @@ class MyChampionshipSerializer(serializers.ModelSerializer):
 
     def get_my_clubs_rating(self, obj):
         user = self.context["request"].user
-        ratings = ClubRating.objects.filter(championship_id=obj.id, club__admin_id=user.id)
+        ratings = ClubRating.objects.filter(Q(club__admin_id=user.id) | Q(club__members__id=user.id), championship_id=obj.id)
         return MyChampionshipClubRatingSerializer(ratings, many=True, context=self.context).data
 
 class ChampionshipSerializer(serializers.ModelSerializer):
