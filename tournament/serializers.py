@@ -85,6 +85,37 @@ class ChampionshipFormatSerializer(serializers.ModelSerializer):
             "description"
         )
 
+class MyChampionshipClubRatingSerializer(serializers.ModelSerializer):
+    club = ChampionshipClubSerializer(read_only=True)
+    class Meta:
+        model = ClubRating
+        fields = (
+            "id",
+            "club",
+            "position",
+        )
+
+class MyChampionshipSerializer(serializers.ModelSerializer):
+    region = RegionSerializer(read_only=True)
+    town = TownSerializer(read_only=True)
+    my_clubs_rating = serializers.SerializerMethodField()
+    class Meta:
+        model = Championship
+        fields = (
+            'id',
+            'region',
+            'town',
+            'name',
+            'logo_url',
+            'status',
+            'my_clubs_rating'
+        )
+
+    def get_my_clubs_rating(self, obj):
+        user = self.context["request"].user
+        ratings = ClubRating.objects.filter(championship_id=obj.id, club__admin_id=user.id)
+        return MyChampionshipClubRatingSerializer(ratings, many=True, context=self.context).data
+
 class ChampionshipSerializer(serializers.ModelSerializer):
     region = RegionSerializer(read_only=True)
     town = TownSerializer(read_only=True)
