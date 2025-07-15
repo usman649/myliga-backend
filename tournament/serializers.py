@@ -98,7 +98,7 @@ class MyChampionshipClubRatingSerializer(serializers.ModelSerializer):
 class MyChampionshipSerializer(serializers.ModelSerializer):
     region = RegionSerializer(read_only=True)
     town = TownSerializer(read_only=True)
-    my_clubs_rating = serializers.SerializerMethodField()
+    my_clubs_position = serializers.SerializerMethodField()
     class Meta:
         model = Championship
         fields = (
@@ -108,7 +108,7 @@ class MyChampionshipSerializer(serializers.ModelSerializer):
             'name',
             'logo_url',
             'status',
-            'my_clubs_rating'
+            'my_clubs_position'
         )
 
     def get_my_clubs_rating(self, obj):
