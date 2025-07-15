@@ -94,7 +94,7 @@ class MyChampionshipClubRatingSerializer(serializers.ModelSerializer):
             "club",
             "position",
         )
-
+ 
 class MyChampionshipSerializer(serializers.ModelSerializer):
     region = RegionSerializer(read_only=True)
     town = TownSerializer(read_only=True)
