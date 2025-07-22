@@ -24,8 +24,8 @@ class User(BaseModel):
     image = models.ImageField(upload_to="users/", blank=True, null=True, verbose_name="Изображение")
     town = models.CharField(max_length=255, blank=True, null=True, verbose_name="Город")
     birth_date = models.DateField(blank=True, null=True, verbose_name="Дата рождения")
-    field_position = models.CharField(choices=FIELD_POSITIONS_CHOICES, verbose_name="Позиция на поле", blank=True, null=True)
-    role = models.CharField(choices=USER_ROLE_CHOICES, verbose_name="Роль", default="player")
+    field_position = models.CharField(choices=FIELD_POSITIONS_CHOICES, verbose_name="Позиция на поле")
+    # role = models.CharField(choices=USER_ROLE_CHOICES, verbose_name="Роль", default="player")
 
     def __str__(self):
         return str(self.full_name)

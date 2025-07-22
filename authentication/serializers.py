@@ -14,12 +14,9 @@ class UserSerializer(serializers.ModelSerializer):
         fields = (
             'id',
             'full_name',
-            'phone_number',
             'image',
-            'town',
             'birth_date',
             'field_position',
-            'role',
         )
 
 class RegisterSerializer(serializers.ModelSerializer):
