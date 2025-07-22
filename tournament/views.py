@@ -23,7 +23,7 @@ from base.models import Logo, ChampionshipLogo
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChampionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
-    ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer, MyChampionshipSerializer
+    ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer, MyChampionshipSerializer, MatchNearbySerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -648,7 +648,7 @@ class MatchViewSet(ViewSet):
     @swagger_auto_schema(
         operation_summary="Nearby match",
         operation_description="Nearby match",
-        responses={200: MatchSerializer()},
+        responses={200: MatchNearbySerializer()},
         tags=["Match"]
     )
     def nearby_match(self, request):
@@ -656,7 +656,7 @@ class MatchViewSet(ViewSet):
         if not match:
             raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="No nearby matches found")
         
-        serializer = MatchSerializer(match, context={"request": request})
+        serializer = MatchNearbySerializer(match, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
     @swagger_auto_schema(
