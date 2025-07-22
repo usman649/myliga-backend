@@ -41,7 +41,9 @@ class IsAuthenticatedMiddleware(MiddlewareMixin):
             "uset_to_club_request",
             "club_to_championship_request",
             "user_to_club_request_update",
-            "club_to_championship_request_update"
+            "club_to_championship_request_update",
+            "admin_clubs_list",
+            "club_leave"
 
         }
 

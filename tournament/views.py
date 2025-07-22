@@ -343,6 +343,20 @@ class ChampionshipViewSet(ViewSet):
 
 class ClubViewSet(ViewSet):
     @swagger_auto_schema(
+            operation_summary="Club leave",
+            operation_description="Club leave",
+            responses={204: None},
+            tags=["Club"]
+    )
+    def club_leave(self, request, pk):
+        club = Club.objects.filter(id=pk, members__id=request.user.id).first()
+        if not club:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Club not found or you are not a member of this club")
+        
+        club.members.remove(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @swagger_auto_schema(
             operation_summary="Admin clubs list",
             operation_description="Admin clubs list",
             manual_parameters=[
