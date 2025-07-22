@@ -7,7 +7,7 @@ class UserAdmin(admin.ModelAdmin):
     list_display = ("id", "full_name", "phone_number")
     list_display_links = ("id", "full_name")
     search_fields = ("full_name", "phone_number")
-    list_filter = ('town')
+    list_filter = ('town',)
 
 @admin.register(OTP)
 class OTPAdmin(admin.ModelAdmin):
