@@ -73,7 +73,7 @@ class ChampionshipViewSet(ViewSet):
             operation_description="Championship club remove",
             request_body=ChampionshipClubRemoveSerializer(),
             responses={204: None},
-            tags=["Championships"]
+            tags=["Championship"]
     )
     def championship_club_remove(self, request, pk):
         serializer = ChampionshipClubRemoveSerializer(data=request.data, context={"request": request})
