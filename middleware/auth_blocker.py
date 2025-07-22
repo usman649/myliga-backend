@@ -44,7 +44,10 @@ class IsAuthenticatedMiddleware(MiddlewareMixin):
             "club_to_championship_request_update",
             "admin_clubs_list",
             "club_leave",
-            "club_user_remove"
+            "club_user_remove",
+            "championship_club_remove",
+            "championship_club_leave",
+            "championship_admin_clubs"
         }
 
         match = request.resolver_match

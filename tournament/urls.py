@@ -26,5 +26,6 @@ urlpatterns = [
     path("clubs/<int:pk>/leave/", ClubViewSet.as_view({"post": "club_leave"}), name="club_leave"),
     path("clubs/<int:pk>/user-remove/", ClubViewSet.as_view({"post": "club_user_remove"}), name="club_user_remove"),
     path("championships/<int:pk>/club-remove/", ChampionshipViewSet.as_view({"post": "championship_club_remove"}), name="championship_club_remove"),
-    path("championships")
+    path("championships/<int:pk>/club-leave/", ChampionshipViewSet.as_view({"post": "championship_club_leave"}), name="championship_club_leave"),
+    path("championship/<int:pk>/admin-clubs/", ChampionshipViewSet.as_view({"get": "championship_admin_clubs"}), name="championship_admin_clubs"),
 ]
