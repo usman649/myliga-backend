@@ -261,6 +261,14 @@ class ClubSerializer(serializers.ModelSerializer):
             return user_to_club_request.status
         return "initial"
     
+class ChampionshipAdminClubSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Club
+        fields = (
+            "id",
+            "name"
+        )
+    
 class ClubUserRemoveSerializer(serializers.Serializer):
     user_id = serializers.IntegerField(required=True)
 

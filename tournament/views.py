@@ -24,10 +24,49 @@ from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSeriali
     ChampionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
     ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer, MyChampionshipSerializer, MatchNearbySerializer, \
-    ClubUserRemoveSerializer, ChampionshipClubRemoveSerializer
+    ClubUserRemoveSerializer, ChampionshipClubRemoveSerializer, ChampionshipAdminClubSerializer
 
 
 class ChampionshipViewSet(ViewSet):
+    @swagger_auto_schema(
+            operation_summary="Championship admin clubs",
+            operation_description="Championship admin clubs",
+            responses={200: ChampionshipAdminClubSerializer(many=True)},
+            tags=["Championship"]
+    )
+    def championship_admin_clubs(self, request, pk):
+        club = Club.objects.filter(admin_id=request.user.id, championships__id=pk)
+        serializer = ChampionshipAdminClubSerializer(club, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+
+    #TODO: need to optimize it with subquery or something else
+    @swagger_auto_schema(
+            operation_summary="Championship club leave",
+            operation_description="Championship club leave",
+            request_body=ChampionshipClubRemoveSerializer(),
+            responses={204: None},
+            tags=["Championship"]
+    )
+    def championship_club_leave(self, request, pk):
+        serializer = ChampionshipClubRemoveSerializer(data=request.data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        championship = Championship.objects.filter(id=pk, club_championships__admin_id=request.user.id, club_championships__id=serializer.validated_data.get("club_id")).first()
+        if not championship:
+            raise CustomApiException(error_code=ErrorCodes.CHAMPIONSHIP_NOT_FOUND, message="Championship not found")
+        
+        championship.club_championships.remove(serializer.validated_data.get("club_id"))
+
+        matches = Match.objects.filter(Q(host_club_id=serializer.validated_data.get("club_id")) | Q(guest_club_id=serializer.validated_data.get("club_id")), championship_id=pk)
+        matches.delete()
+
+        club_rating = ClubRating.objects.filter(championship_id=pk, club_id=serializer.validated_data.get("club_id")).first()
+        club_rating.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+
     #TODO: need to optimize delete process with subquery or something else after release of the project
     @swagger_auto_schema(
             operation_summary="Championship club remove",
