@@ -24,10 +24,37 @@ from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSeriali
     ChampionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
     ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer, MyChampionshipSerializer, MatchNearbySerializer, \
-    ClubUserRemoveSerializer
+    ClubUserRemoveSerializer, ChampionshipClubRemoveSerializer
 
 
 class ChampionshipViewSet(ViewSet):
+    #TODO: need to optimize delete process with subquery or something else after release of the project
+    @swagger_auto_schema(
+            operation_summary="Championship club remove",
+            operation_description="Championship club remove",
+            request_body=ChampionshipClubRemoveSerializer(),
+            responses={204: None},
+            tags=["Championships"]
+    )
+    def championship_club_remove(self, request, pk):
+        serializer = ChampionshipClubRemoveSerializer(data=request.data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        championship = Championship.objects.filter(id=pk, organizer_id=request.user.id, club_championships__id=serializer.validated_data.get("club_id")).first()
+        if not championship:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Championship not found or you are not the organizer")
+        
+        championship.club_championships.remove(serializer.validated_data.get("club_id"))
+        
+        matches = Match.objects.filter(Q(host_club_id=serializer.validated_data.get("club_id")) | Q(guest_club_id=serializer.validated_data.get("club_id")), championship_id=pk)
+        matches.delete()
+
+        club_rating = ClubRating.objects.filter(championship_id=pk, club_id=serializer.validated_data.get("club_id")).first()
+        club_rating.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
     @swagger_auto_schema(
             operation_summary="Club to championship request accept",
             operation_description="Club to championship request accept",

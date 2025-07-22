@@ -8,6 +8,9 @@ from .models import TOURNAMENT_STATUS_CHOICES, CHAMPIONSHIP_FORMAT_CHOICES
 from django.db.models import Q
 from config import settings
 
+class ChampionshipClubRemoveSerializer(serializers.Serializer):
+    club_id = serializers.IntegerField(required=True)
+
 class ChampionshipClubTableSerializer(serializers.ModelSerializer):
     class Meta:
         model = Club
