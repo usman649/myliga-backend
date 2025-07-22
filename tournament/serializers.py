@@ -257,6 +257,9 @@ class ClubSerializer(serializers.ModelSerializer):
         if user_to_club_request:
             return user_to_club_request.status
         return "initial"
+    
+class ClubUserRemoveSerializer(serializers.Serializer):
+    user_id = serializers.IntegerField(required=True)
 
 class ClubChampionshipSerializer(serializers.ModelSerializer):
     clubs_amount = serializers.SerializerMethodField()

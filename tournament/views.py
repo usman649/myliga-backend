@@ -23,7 +23,8 @@ from base.models import Logo, ChampionshipLogo
 from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSerializer, ChampionshipsParamSerializer, ChampionshipDetailSerializer, \
     ChampionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
-    ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer, MyChampionshipSerializer, MatchNearbySerializer
+    ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer, MyChampionshipSerializer, MatchNearbySerializer, \
+    ClubUserRemoveSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -342,6 +343,26 @@ class ChampionshipViewSet(ViewSet):
     
 
 class ClubViewSet(ViewSet):
+    @swagger_auto_schema(
+            operation_summary="Club user remove",
+            operation_description="Club user remove",
+            request_body=ClubUserRemoveSerializer(),
+            responses={204: None},
+            tags=["Club"]
+    )
+    def club_user_remove(self, request, pk):
+        serializer = ClubUserRemoveSerializer(data=request.data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        club = Club.objects.filter(id=pk, admin_id=request.user.id, members__id=serializer.validated_data.get("user_id")).first()
+        if not club:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Club not found or you are not the admin of this club or user is not a member of this club")
+        
+        club.members.remove(serializer.validated_data.get("user_id"))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+        
+
     @swagger_auto_schema(
             operation_summary="Club leave",
             operation_description="Club leave",
