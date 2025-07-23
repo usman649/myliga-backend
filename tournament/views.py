@@ -820,6 +820,8 @@ class MatchViewSet(ViewSet):
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
         
         serializer.save()
+        match.is_completed = True
+        match.save(update_fields=["is_completed"])
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
 

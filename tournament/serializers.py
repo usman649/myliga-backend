@@ -102,6 +102,8 @@ class MyChampionshipSerializer(serializers.ModelSerializer):
     region = RegionSerializer(read_only=True)
     town = TownSerializer(read_only=True)
     my_clubs_position = serializers.SerializerMethodField()
+    join_request_status = serializers.SerializerMethodField()
+
     class Meta:
         model = Championship
         fields = (
@@ -111,13 +113,24 @@ class MyChampionshipSerializer(serializers.ModelSerializer):
             'name',
             'logo_url',
             'status',
-            'my_clubs_position'
+            'my_clubs_position',
+            'join_request_status'
+
         )
 
     def get_my_clubs_position(self, obj):
         user = self.context["request"].user
         ratings = ClubRating.objects.filter(Q(club__admin_id=user.id) | Q(club__members__id=user.id), championship_id=obj.id)
         return MyChampionshipClubRatingSerializer(ratings, many=True, context=self.context).data
+    
+    def get_join_request_status(self, obj):
+        user = self.context["request"].user
+        if user.id == obj.organizer.id:
+            return "accepted"
+        club_to_championship_request = ClubToChampionshipRequest.objects.filter(club__admin_id=user.id, championship_id=obj.id).first()
+        if club_to_championship_request:
+            return club_to_championship_request.status
+        return "initial"
 
 class ChampionshipSerializer(serializers.ModelSerializer):
     region = RegionSerializer(read_only=True)
