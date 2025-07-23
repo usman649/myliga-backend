@@ -24,7 +24,7 @@ from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSeriali
     ChampionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
     ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer, MyChampionshipSerializer, MatchNearbySerializer, \
-    ClubUserRemoveSerializer, ChampionshipClubRemoveSerializer, ChampionshipAdminClubSerializer
+    ClubUserRemoveSerializer, ChampionshipClubRemoveSerializer, ChampionshipAdminClubSerializer, MatchResultUpdateSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -801,6 +801,26 @@ class MatchViewSet(ViewSet):
         
         serializer.save()
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_202_ACCEPTED)
+    
+    @swagger_auto_schema(
+        operation_summary="Match results update",
+        operation_description="Match results update",
+        request_body=MatchResultUpdateSerializer(),
+        responses={200: MatchSerializer()},
+        tags=["Match"]
+    )
+    def update_match_result(self, request, pk):
+        data = request.data
+        match = Match.objects.filter(id=pk, championship__organizer_id=request.user.id).first()
+        if not match:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Match not found or you are not the organizer of this match")
+        
+        serializer = MatchResultUpdateSerializer(match, data=data, partial=True, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
 
 class NotificationViewSet(ViewSet):
