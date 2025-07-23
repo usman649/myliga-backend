@@ -54,7 +54,7 @@ class ChampionshipViewSet(ViewSet):
         
         championship = Championship.objects.filter(id=pk, club_championships__admin_id=request.user.id, club_championships__id=serializer.validated_data.get("club_id")).first()
         if not championship:
-            raise CustomApiException(error_code=ErrorCodes.CHAMPIONSHIP_NOT_FOUND, message="Championship not found")
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Championship not found")
         
         championship.club_championships.remove(serializer.validated_data.get("club_id"))
 
