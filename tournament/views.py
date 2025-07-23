@@ -29,6 +29,17 @@ from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSeriali
 
 class ChampionshipViewSet(ViewSet):
     @swagger_auto_schema(
+            operation_summary="Club to championship requests list",
+            operation_description="Club to championship requests list",
+            responses={200: ClubToChampionshipRequestSerializer(many=True)},
+            tags=["Championship"]
+    )
+    def club_to_championship_requests(self, request, pk):
+        requests = ClubToChampionshipRequest.objects.filter(championship_id=pk, status="pending")
+        serializer = ClubToChampionshipRequestSerializer(requests, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(
             operation_summary="Championship admin clubs",
             operation_description="Championship admin clubs",
             responses={200: ChampionshipAdminClubSerializer(many=True)},
@@ -409,6 +420,17 @@ class ChampionshipViewSet(ViewSet):
     
 
 class ClubViewSet(ViewSet):
+    @swagger_auto_schema(
+            operation_summary="User to club requests",
+            operation_description="User to club requests",
+            responses={200: UserToClubRequestSerializer(many=True)},
+            tags=["Club"]
+    )
+    def user_to_club_requests(self, request, pk):
+        requests = UserToClubRequest.objects.filter(club_id=pk, status="pending")
+        serializer = UserToClubRequestSerializer(requests, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
     @swagger_auto_schema(
             operation_summary="Club user remove",
             operation_description="Club user remove",

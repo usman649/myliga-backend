@@ -28,4 +28,6 @@ urlpatterns = [
     path("championships/<int:pk>/club-remove/", ChampionshipViewSet.as_view({"post": "championship_club_remove"}), name="championship_club_remove"),
     path("championships/<int:pk>/club-leave/", ChampionshipViewSet.as_view({"post": "championship_club_leave"}), name="championship_club_leave"),
     path("championship/<int:pk>/admin-clubs/", ChampionshipViewSet.as_view({"get": "championship_admin_clubs"}), name="championship_admin_clubs"),
+    path("championship/<int:pk>/join-requests/", ChampionshipViewSet.as_view({"get": "club_to_championship_requests"}), name="club_to_championship_requests"),
+    path("clubs/<int:pk>/join-requests/", ClubViewSet.as_view({"get": "user_to_club_requests"}), name="user_to_club_requests"),
 ]
