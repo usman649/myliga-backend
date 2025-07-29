@@ -9,6 +9,7 @@ from exceptions.error_messages import ErrorCodes
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from .paginations.get_news import get_news_paginator
+from .paginations.get_notifications import get_notifications_paginator
 
 class NewsViewSet(ViewSet):
     @swagger_auto_schema(
@@ -114,12 +115,24 @@ class NotificationViewSet(ViewSet):
     @swagger_auto_schema(
         operation_summary="Notifications list",
         operation_description="Notifications list",
+        manual_parameters=[
+            openapi.Parameter(
+                name='page', in_=openapi.IN_QUERY, description='Page', type=openapi.TYPE_INTEGER),
+            openapi.Parameter(
+                name='page_size', in_=openapi.IN_QUERY, description='Page size', type=openapi.TYPE_INTEGER),
+        ],
         responses={200: NotificationSerializer(many=True)},
         tags=["Notification"]
     )
     def notifications_list(self, request):
-        notification_list = Notification.objects.filter(user_id=request.user.id)
-        serializer = NotificationSerializer(notification_list, many=True, context={"request": request})
-        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+        param_serializer = PaginationSerializer(data=request.query_params, context={"request": request})
+        if not param_serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
+        
+        notifications = Notification.objects.filter(user_id=request.user.id).order_by('-is_read')
+        return Response(data={"result": get_notifications_paginator(response_data=notifications,
+                                                            page=param_serializer.validated_data.get("page"),
+                                                            page_size=param_serializer.validated_data.get("page_size"),
+                                                            context={"request": request}), "ok": True}, status=status.HTTP_200_OK)
 
     
