@@ -90,7 +90,8 @@ class NotificationSerializer(serializers.ModelSerializer):
         model = Notification
         fields = (
             'id',
-            'title',
+            'type',
+            'user',
             'message',
             'is_read',
             'created_at'

@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import ClubViewSet, ChampionshipViewSet, MatchViewSet, NotificationViewSet
+from .views import ClubViewSet, ChampionshipViewSet, MatchViewSet
 
 urlpatterns = [
     path("clubs/", ClubViewSet.as_view({"get": "list_clubs", "post": "create_club"}), name="club_get_create"),
@@ -17,7 +17,6 @@ urlpatterns = [
     path("championships/formats/<int:pk>/", ChampionshipViewSet.as_view({"get": "chamionship_format"}), name="chamionship_format"),
     path("championships/<int:pk>/clubs/", ChampionshipViewSet.as_view({"get": "championship_clubs"}), name="championship_clubs"),
     path("championships/<int:pk>/tables/", ChampionshipViewSet.as_view({"get": "championship_clubs_table"}), name="championship_clubs_table"),
-    path("notifications/", NotificationViewSet.as_view({"get": "notifications_list"}), name="notifications_list"),
     path("clubs/<int:pk>/join/", ClubViewSet.as_view({"post": "uset_to_club_request"}), name="uset_to_club_request"),
     path("championships/<int:pk>/join/", ChampionshipViewSet.as_view({"post": "club_to_championship_request"}), name="club_to_championship_request"),
     path("clubs/join-requests/<int:pk>/", ClubViewSet.as_view({"put": "user_to_club_request_update"}), name="user_to_club_request_update"),

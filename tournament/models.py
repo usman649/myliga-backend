@@ -112,6 +112,10 @@ class Match(BaseModel):
         ordering = ("-match_date",)
 
 
+class MatchDateChangeRequest(BaseModel):
+    pass
+
+
 
 class ClubRating(BaseModel):
     club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="club_ratings", verbose_name="Клуб")

@@ -825,30 +825,6 @@ class MatchViewSet(ViewSet):
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
 
-class NotificationViewSet(ViewSet):
-    #TODO: need to add filter by status
-    @swagger_auto_schema(
-        operation_summary="Notifications list",
-        operation_description="Notifications list",
-        responses={200: openapi.Response("Response list")},
-        tags=["Notification"]
-    )
-    def notifications_list(self, request):
-        user_to_club = UserToClubRequest.objects.all().order_by("-created_at")
-        club_to_championship = ClubToChampionshipRequest.objects.all().order_by("-created_at")
-
-        result = [
-            {
-                "type": 1,
-                "user_to_club": UserToClubRequestSerializer(user_to_club, many=True, context={"request": request}).data,
-            },
-            {
-                "type": 2,
-                "club_to_championship": ClubToChampionshipRequestSerializer(club_to_championship, many=True, context={"request": request}).data
-            }
-        ]
-        return Response(data={"result": result, "ok": True}, status=status.HTTP_200_OK)
-
 
 
             

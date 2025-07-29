@@ -43,8 +43,8 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework_simplejwt",
     "modeltranslation",
-    'ckeditor',
-    'ckeditor_uploader',  # For image/file upload suppert
+    "ckeditor",
+    "ckeditor_uploader",  # For image/file upload suppert
 ]
 
 MIDDLEWARE = [

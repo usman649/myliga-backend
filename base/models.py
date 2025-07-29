@@ -3,6 +3,14 @@ from abstract_model.base_model import BaseModel
 from ckeditor_uploader.fields import RichTextUploadingField
 from authentication.models import User
 
+NOTIFICATION_TYPE_CHOICE = (
+    ("match_finished", "MATCH_FINISHED"),
+    ("user_to_club", "USER_TO_CLUB"),
+    ("club_to_championship", "CLUB_TO_CHAMPIONSHIP"),
+    ("new_championship", "NEW_CHAMPIONSHIP"),
+    ("match_date_changed", "MATCH_DATE_CHANGED")
+)
+
 class Region(BaseModel):
     name = models.CharField(max_length=255, verbose_name="Название")
 
@@ -58,13 +66,13 @@ class Event(BaseModel):
 
 
 class Notification(BaseModel):
+    type = models.CharField(choices=NOTIFICATION_TYPE_CHOICE, verbose_name="Тип уведомления")
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notification", verbose_name="Пользователь")
-    title = models.CharField(max_length=255, verbose_name="Заголовок")
-    message = models.TextField(verbose_name="Сообщение")
+    message = models.JSONField(verbose_name="Сообщение")
     is_read = models.BooleanField(default=False, verbose_name="Прочитано")
 
     def __str__(self):
-        return self.title
+        return str(self.id)
     
     class Meta:
         verbose_name = "Уведомление"

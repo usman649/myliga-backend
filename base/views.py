@@ -1,7 +1,7 @@
 from rest_framework.viewsets import ViewSet
 from .serializers import RegionSerializer, TownSerializer, NewsSerializer, EventSerializer, PaginationSerializer, LogoSerializer, \
-    ChampionshipLogoSerializer
-from .models import Region, Town, News, Event, Logo, ChampionshipLogo
+    ChampionshipLogoSerializer, NotificationSerializer
+from .models import Region, Town, News, Event, Logo, ChampionshipLogo, Notification
 from rest_framework.response import Response
 from rest_framework import status
 from exceptions.error_exceptions import CustomApiException
@@ -109,8 +109,17 @@ class BaseViewSet(ViewSet):
         serializer = ChampionshipLogoSerializer(logos, many=True, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
 
-
-
-    
+class NotificationViewSet(ViewSet):
+    #TODO: need to add filter by status
+    @swagger_auto_schema(
+        operation_summary="Notifications list",
+        operation_description="Notifications list",
+        responses={200: NotificationSerializer(many=True)},
+        tags=["Notification"]
+    )
+    def notifications_list(self, request):
+        notification_list = Notification.objects.filter(user_id=request.user.id)
+        serializer = NotificationSerializer(notification_list, many=True, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
 
     
