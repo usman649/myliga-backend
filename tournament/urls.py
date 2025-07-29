@@ -29,5 +29,5 @@ urlpatterns = [
     path("championship/<int:pk>/admin-clubs/", ChampionshipViewSet.as_view({"get": "championship_admin_clubs"}), name="championship_admin_clubs"),
     path("championship/<int:pk>/join-requests/", ChampionshipViewSet.as_view({"get": "club_to_championship_requests"}), name="club_to_championship_requests"),
     path("clubs/<int:pk>/join-requests/", ClubViewSet.as_view({"get": "user_to_club_requests"}), name="user_to_club_requests"),
-    path("match/<int:pk>/result/", MatchViewSet.as_view({"patch": "update_match_result"}), name="update_match_result"),
+    path("matches/<int:pk>/result/", MatchViewSet.as_view({"patch": "update_match_result"}), name="update_match_result"),
 ]
