@@ -1,7 +1,7 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import Notification
-from tournament.models import Match
+from tournament.models import Match, UserToClubRequest, ClubToChampionshipRequest, Championship
 from authentication.models import User
 
 @receiver(post_save, sender=Match)
@@ -17,5 +17,94 @@ def match_finished_notification(sender, instance, created, **kwargs):
                     "uz": f"Sizning klubingiz ishtirok etgan {instance.championship.name} musobaqasidagi o'yini tugadi: {instance.host_club.name} vs {instance.guest_club.name}, hisob: {instance.host_team_score} - {instance.guest_team_score}",
                     "ru": f"Завершился матч в чемоионате {instance.championship.name} с участием вашего клуба: {instance.host_club.name} против {instance.guest_club.name}, счёт: {instance.host_team_score} - {instance.guest_team_score}",
                     "en": f"The match in {instance.championship.name} championship with your club has ended: {instance.host_club.name} vs {instance.guest_club.name}, score: {instance.host_team_score} - {instance.guest_team_score}",
+                }
+            )
+
+@receiver(post_save, sender=UserToClubRequest)
+def user_to_club_notification(sender, instance, created, **kwargs):
+    if created and instance.status == "pending":
+        admin = instance.club.admin
+        Notification.objects.create(
+            type="user_to_club",
+            user=admin,
+            message={
+                "uz": f"{instance.user.full_name} klubingizga qo'shilish uchun so'rov yubordi.",
+                "ru": f"{instance.user.full_name} отправил(а) запрос на вступление в ваш клуб.",
+                "en": f"{instance.user.full_name} has requested to join your club.",
+            }
+        )
+    
+    elif not created:
+        if instance.status == "accepted":
+            Notification.objects.create(
+                type="user_to_club",
+                user=instance.user,
+                message={
+                    "uz": f"Sizning {instance.club.name} klubiga qo'shilish so'rovingiz admin tomonidan qabul qilindi.",
+                    "ru": f"Ваша заявка на вступление в клуб {instance.club.name} была одобрена администратором.",
+                    "en": f"Your request to join the club {instance.club.name} has been accepted by the admin.",
+                }
+            )
+        elif instance.status == "rejected":
+            Notification.objects.create(
+                type="user_to_club",
+                user=instance.user,
+                message={
+                    "uz": f"Sizning {instance.club.name} klubiga qo'shilish so'rovingiz admin tomonidan rad etildi.",
+                    "ru": f"Ваша заявка на вступление в клуб {instance.club.name} была отклонена администратором.",
+                    "en": f"Your request to join the club {instance.club.name} has been declined by the admin.",
+                }
+            )
+
+
+@receiver(post_save, sender=ClubToChampionshipRequest)
+def club_to_championship_notification(sender, instance, created, **kwargs):
+    if created and instance.status == "pending":
+        organizer = instance.championship.organizer
+        Notification.objects.create(
+            type="club_to_championship",
+            user=organizer,
+            message={
+                "uz": f"{instance.club.name} klubi {instance.championship.name} chempionatiga qo'shilish uchun so'rov yubordi.",
+                "ru": f"Клуб {instance.club.name} отправил запрос на участие в чемпионате {instance.championship.name}.",
+                "en": f"The club {instance.club.name} has requested to join the championship {instance.championship.name}.",
+            }
+        )
+    elif not created:
+        admin = instance.club.admin
+        if instance.status == "accepted":
+            Notification.objects.create(
+                type="club_to_championship",
+                user=admin,
+                message={
+                    "uz": f"Sizning {instance.club.name} klubingizning {instance.championship.name} chempionatiga qo'shilish so'rovi tashkilotchi tomonidan qabul qilindi.",
+                    "ru": f"Заявка вашего клуба {instance.club.name} на участие в чемпионате {instance.championship.name} была одобрена организатором.",
+                    "en": f"Your club {instance.club.name}'s request to join the championship {instance.championship.name} has been accepted by the organizer.",
+                }
+            )
+        elif instance.status == "rejected":
+            Notification.objects.create(
+                type="club_to_championship",
+                user=admin,
+                message={
+                    "uz": f"Sizning {instance.club.name} klubingizning {instance.championship.name} chempionatiga qo'shilish so'rovi tashkilotchi tomonidan rad etildi.",
+                    "ru": f"Заявка вашего клуба {instance.club.name} на участие в чемпионате {instance.championship.name} была отклонена организатором.",
+                    "en": f"Your club {instance.club.name}'s request to join the championship {instance.championship.name} has been declined by the organizer.",
+                }
+            )
+
+
+@receiver(post_save, sender=Championship)
+def new_championship_notification(sender, instance, created, **kwargs):
+    if created:
+        admins = User.objects.filter(club_admin__isnull=False).distinct()
+        for admin in admins:
+            Notification.objects.create(
+                type="new_championship",
+                user=admin,
+                message={
+                    "uz": f"Yangi chempionat uchun ro'yxatdan o'tish boshlandi: {instance.name} — so'rov yuboring!",
+                    "ru": f"Открыта регистрация на новый чемпионат: {instance.name} — отправьте заявку!",
+                    "en": f"Registration for the new championship {instance.name} is open — send a request!"
                 }
             )

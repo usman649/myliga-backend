@@ -92,7 +92,6 @@ class NotificationSerializer(serializers.ModelSerializer):
             'id',
             'type',
             'message',
-            'is_read',
             'created_at'
         )
 

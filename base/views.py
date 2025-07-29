@@ -129,7 +129,7 @@ class NotificationViewSet(ViewSet):
         if not param_serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
         
-        notifications = Notification.objects.filter(user_id=request.user.id).order_by('-is_read')
+        notifications = Notification.objects.filter(user_id=request.user.id).order_by('-created_at')
         return Response(data={"result": get_notifications_paginator(response_data=notifications,
                                                             page=param_serializer.validated_data.get("page"),
                                                             page_size=param_serializer.validated_data.get("page_size"),
