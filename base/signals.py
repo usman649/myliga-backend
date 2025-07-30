@@ -127,7 +127,7 @@ def match_date_change_request_notification(sender, instance, created, **kwargs):
         if instance.status == "accepted":
             club_admin = instance.club.admin
             Notification.objects.create(
-                type="match_date_change_request_accepted",
+                type="match_date_change",
                 user=club_admin,
                 message={
                     "uz": f"Sizning {instance.match.host_club.name} vs {instance.match.guest_club.name} o'yini uchun sanani {instance.requested_date} ga o'zgartirish so'rovingiz qabul qilindi.",
@@ -138,7 +138,7 @@ def match_date_change_request_notification(sender, instance, created, **kwargs):
         elif instance.status == "rejected":
             club_admin = instance.club.admin
             Notification.objects.create(
-                type="match_date_change_request_rejected",
+                type="match_date_change",
                 user=club_admin,
                 message={
                     "uz": f"Sizning {instance.match.host_club.name} vs {instance.match.guest_club.name} o'yini uchun sanani {instance.requested_date} ga o'zgartirish so'rovingiz rad etildi.",
