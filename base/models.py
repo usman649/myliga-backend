@@ -8,7 +8,7 @@ NOTIFICATION_TYPE_CHOICE = (
     ("user_to_club", "USER_TO_CLUB"),
     ("club_to_championship", "CLUB_TO_CHAMPIONSHIP"),
     ("new_championship", "NEW_CHAMPIONSHIP"),
-    ("match_date_changed", "MATCH_DATE_CHANGED")
+    ("match_date_change", "MATCH_DATE_CHANGE")
 )
 
 class Region(BaseModel):

@@ -1,9 +1,9 @@
 from rest_framework.viewsets import ViewSet
 from rest_framework import status
 from rest_framework.response import Response
-from .models import Championship, Match, Club, ClubRating, ChampionshipFormat, UserToClubRequest, ClubToChampionshipRequest
+from .models import Championship, Match, Club, ClubRating, ChampionshipFormat, UserToClubRequest, ClubToChampionshipRequest, MatchDateChangeRequest
 from drf_yasg.utils import swagger_auto_schema
-from .serializers import ChampionshipSerializer
+from .serializers import ChampionshipSerializer, MatchDateChangeRequestSerializer
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
 from drf_yasg import openapi
@@ -823,6 +823,93 @@ class MatchViewSet(ViewSet):
         match.is_completed = True
         match.save(update_fields=["is_completed"])
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
+        operation_summary="Create match date change request",
+        operation_description="Create a request to change the match date by club admin",
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=["requested_date"],
+            properties={
+                "requested_date": openapi.Schema(type=openapi.FORMAT_DATE, description="New proposed date"),
+            },
+        ),
+        responses={201: MatchDateChangeRequestSerializer()},
+        tags=["Match"]
+    )
+    def create_match_date_change_request(self, request, pk):
+        data = request.data
+        match = Match.objects.filter(id=pk).first()
+        if not match:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Match not found")
+        
+        club_admin_ids = [match.host_club.admin_id, match.guest_club.admin_id]
+        if request.user.id not in club_admin_ids:
+            raise CustomApiException(error_code=ErrorCodes.FORBIDDEN, message="You are not authorized to request a date change for this match")
+        
+        club = None
+        if match.host_club.admin_id == request.user.id:
+            club = match.host_club
+        elif match.guest_club.admin_id == request.user.id:
+            club = match.guest_club
+        
+        data["match"] = pk
+        data["club"] = club.id
+        
+        serializer = MatchDateChangeRequestSerializer(data=data, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_201_CREATED)
+    
+    @swagger_auto_schema(
+        operation_summary="Update match date change request",
+        operation_description="Update match date change request",
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=["status"],
+            properties={
+                "status": openapi.Schema(type=openapi.FORMAT_DATE, description="Match date change request status"),
+            },
+        ),
+        responses={200: MatchDateChangeRequestSerializer()},
+        tags=["Match"]
+    )
+    def update_match_date_change_request(self, request, pk):
+        data = request.data
+        match_date_change_request = MatchDateChangeRequest.objects.filter(id=pk).first()
+        if not match_date_change_request:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Match date change request not found")
+        
+        if not match_date_change_request.match.championship.organizer.id == request.user.id:
+            raise CustomApiException(error_code=ErrorCodes.FORBIDDEN)
+        
+        serializer = MatchDateChangeRequestSerializer(match_date_change_request, data=data, partial=True, context={"request": request})
+        if not serializer.is_valid():
+            raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
+        
+        serializer.save()
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+
+    
+    # @swagger_auto_schema(
+    #     operation_summary="List match date change requests for a match",
+    #     operation_description="List all date change requests for a match, accessible by championship organizer",
+    #     responses={200: MatchDateChangeRequestSerializer(many=True)},
+    #     tags=["Match"]
+    # )
+    # def list_match_date_change_requests(self, request, pk):
+    #     match = Match.objects.filter(id=pk).first()
+    #     if not match:
+    #         raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Match not found")
+        
+    #     if match.championship.organizer_id != request.user.id:
+    #         raise CustomApiException(error_code=ErrorCodes.PERMISSION_DENIED, message="You are not authorized to view these requests")
+        
+    #     requests = MatchDateChangeRequest.objects.filter(match=match)
+    #     serializer = MatchDateChangeRequestSerializer(requests, many=True, context={"request": request})
+    #     return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
 
 

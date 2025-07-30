@@ -1,7 +1,7 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import Notification
-from tournament.models import Match, UserToClubRequest, ClubToChampionshipRequest, Championship
+from tournament.models import Match, UserToClubRequest, ClubToChampionshipRequest, Championship, MatchDateChangeRequest
 from authentication.models import User
 
 @receiver(post_save, sender=Match)
@@ -106,5 +106,43 @@ def new_championship_notification(sender, instance, created, **kwargs):
                     "uz": f"Yangi chempionat uchun ro'yxatdan o'tish boshlandi: {instance.name} — so'rov yuboring!",
                     "ru": f"Открыта регистрация на новый чемпионат: {instance.name} — отправьте заявку!",
                     "en": f"Registration for the new championship {instance.name} is open — send a request!"
+                }
+            )
+
+@receiver(post_save, sender=MatchDateChangeRequest)
+def match_date_change_request_notification(sender, instance, created, **kwargs):
+    if created and instance.status == "pending":
+        match = instance.match
+        championship_organizer = match.championship.organizer
+        Notification.objects.create(
+            type="match_date_change",
+            user=championship_organizer,
+            message={
+                "uz": f"{instance.club.name} klubi {match.host_club.name} vs {match.guest_club.name} o'yini uchun sanani {instance.requested_date} ga o'zgartirish so'rovi yubordi.",
+                "ru": f"{instance.club.name} клуб отправил запрос на перенос даты матча {match.host_club.name} vs {match.guest_club.name} на {instance.requested_date}.",
+                "en": f"{instance.club.name} club has sent a request to reschedule the match {match.host_club.name} vs {match.guest_club.name} to {instance.requested_date}.",
+            }
+        )
+    elif not created:
+        if instance.status == "accepted":
+            club_admin = instance.club.admin
+            Notification.objects.create(
+                type="match_date_change_request_accepted",
+                user=club_admin,
+                message={
+                    "uz": f"Sizning {instance.match.host_club.name} vs {instance.match.guest_club.name} o'yini uchun sanani {instance.requested_date} ga o'zgartirish so'rovingiz qabul qilindi.",
+                    "ru": f"Ваш запрос на перенос даты матча {instance.match.host_club.name} vs {instance.match.guest_club.name} на {instance.requested_date} был принят.",
+                    "en": f"Your request to reschedule the match {instance.match.host_club.name} vs {instance.match.guest_club.name} to {instance.requested_date} has been accepted.",
+                }
+            )
+        elif instance.status == "rejected":
+            club_admin = instance.club.admin
+            Notification.objects.create(
+                type="match_date_change_request_rejected",
+                user=club_admin,
+                message={
+                    "uz": f"Sizning {instance.match.host_club.name} vs {instance.match.guest_club.name} o'yini uchun sanani {instance.requested_date} ga o'zgartirish so'rovingiz rad etildi.",
+                    "ru": f"Ваш запрос на перенос даты матча {instance.match.host_club.name} vs {instance.match.guest_club.name} на {instance.requested_date} был отклонён.",
+                    "en": f"Your request to reschedule the match {instance.match.host_club.name} vs {instance.match.guest_club.name} to {instance.requested_date} has been rejected.",
                 }
             )

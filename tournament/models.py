@@ -113,9 +113,18 @@ class Match(BaseModel):
 
 
 class MatchDateChangeRequest(BaseModel):
-    pass
+    match = models.ForeignKey(Match, on_delete=models.CASCADE, related_name='date_change_requests', verbose_name="Матч")
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name='date_change_requests', verbose_name="Клуб")
+    requested_date = models.DateTimeField(verbose_name="Запрошенная дата матча")
+    status = models.CharField(max_length=10, choices=REQUEST_CHOICES, default="pending", verbose_name="Статус запроса")
 
+    def __str__(self):
+        return f"Request by {self.club.name} for match {self.match.id} on {self.requested_date}"
 
+    class Meta:
+        verbose_name = "Запрос на изменение даты матча"
+        verbose_name_plural = "Запросы на изменение даты матчей"
+        ordering = ("-created_at",)
 
 class ClubRating(BaseModel):
     club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="club_ratings", verbose_name="Клуб")

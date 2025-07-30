@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Championship, Club, ClubRating, Match, UserToClubRequest, ClubToChampionshipRequest, ChampionshipFormat
+from .models import Championship, Club, ClubRating, Match, UserToClubRequest, ClubToChampionshipRequest, ChampionshipFormat, MatchDateChangeRequest
 from authentication.serializers import UserSerializer
 from base.serializers import PaginationSerializer, TownSerializer, RegionSerializer
 from exceptions.error_exceptions import CustomApiException
@@ -569,6 +569,29 @@ class ClubToChampionshipRequestCreateSerializer(serializers.ModelSerializer):
             "club",
             "championship"
         )
+
+class MatchDateChangeRequestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MatchDateChangeRequest
+        fields = (
+            "id",
+            "match",
+            "club",
+            "requested_date",
+            "status",
+            "created_at",
+        )
+
+class MatchDateChangeRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MatchDateChangeRequest
+        fields = (
+            "id",
+            "match",
+            "club",
+            "requested_date"
+        )
+
 
 class ClubsParamSerializer(PaginationSerializer):
     q = serializers.CharField(

@@ -49,7 +49,10 @@ class IsAuthenticatedMiddleware(MiddlewareMixin):
             "championship_club_leave",
             "championship_admin_clubs",
             "club_to_championship_requests",
-            "user_to_club_requests"
+            "user_to_club_requests",
+            "update_match_result",
+            "match_date_change_requests",
+            "update_match_date_change_request"
         }
 
         match = request.resolver_match
