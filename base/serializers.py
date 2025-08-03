@@ -92,6 +92,7 @@ class NotificationSerializer(serializers.ModelSerializer):
             'id',
             'type',
             'message',
+            'status',
             'created_at'
         )
 
