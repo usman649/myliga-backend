@@ -69,6 +69,7 @@ class Notification(BaseModel):
     type = models.CharField(choices=NOTIFICATION_TYPE_CHOICE, verbose_name="Тип уведомления")
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notification", verbose_name="Пользователь")
     message = models.JSONField(verbose_name="Сообщение")
+    status = models.CharField(max_length=20, blank=True, null=True, verbose_name="Статус")
     is_read = models.BooleanField(default=False, verbose_name="Прочитано")
 
     def __str__(self):
