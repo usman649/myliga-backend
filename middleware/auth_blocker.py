@@ -52,7 +52,9 @@ class IsAuthenticatedMiddleware(MiddlewareMixin):
             "user_to_club_requests",
             "update_match_result",
             "match_date_change_requests",
-            "update_match_date_change_request"
+            "update_match_date_change_request",
+            "club_user_role",
+            "championship_user_role"
         }
 
         match = request.resolver_match

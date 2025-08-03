@@ -29,6 +29,25 @@ from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSeriali
 
 class ChampionshipViewSet(ViewSet):
     @swagger_auto_schema(
+        operation_summary="Championship user role",
+        operation_description="Championship user role",
+        responses={200: ClubSerializer()},
+        tags=["Championship"]
+    )
+    def championship_user_role(self, request, pk):
+        championship = Championship.objects.filter(id=pk).first()
+        if not championship:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Championship not found")
+        
+        if championship.organizer.id == request.user.id:
+            return Response(data={"role": "organizer", "ok": True}, status=status.HTTP_200_OK)
+        
+        elif championship.club_championships.filter(members__id=request.user.id).exists():
+            return Response(data={"role": "member", "ok": True}, status=status.HTTP_200_OK)
+        
+        return Response(data={"role": "guest", "ok": True}, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(
             operation_summary="Club to championship requests list",
             operation_description="Club to championship requests list",
             responses={200: ClubToChampionshipRequestSerializer(many=True)},

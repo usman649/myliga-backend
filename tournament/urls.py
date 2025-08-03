@@ -33,4 +33,5 @@ urlpatterns = [
     path("matches/<int:pk>/date-change-requests/", MatchViewSet.as_view({"post": "create_match_date_change_request"}), name="match_date_change_requests"),
     path("matches-date-change-requests/<int:pk>/", MatchViewSet.as_view({"patch": "update_match_date_change_request"}), name="update_match_date_change_request"),
     path("clubs/<int:pk>/user-role/", ClubViewSet.as_view({"get": "club_user_role"}), name="club_user_role"),
+    path("championships/<int:pk>/user-role/", ChampionshipViewSet.as_view({"get": "championship_user_role"}), name="championship_user_role")
 ]
