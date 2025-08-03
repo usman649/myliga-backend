@@ -776,9 +776,6 @@ class MatchViewSet(ViewSet):
     )
     def nearby_match(self, request):
         match = Match.objects.filter(Q(host_club__members__id=request.user.id) | Q(guest_club__members__id=request.user.id)).exclude(is_completed=True).order_by("match_date").first()
-        if not match:
-            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="No nearby matches found")
-        
         serializer = MatchNearbySerializer(match, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
