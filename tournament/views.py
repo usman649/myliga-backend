@@ -423,17 +423,11 @@ class ClubViewSet(ViewSet):
     @swagger_auto_schema(
             operation_summary="User club role",
             operation_description="User club role",
-            manual_parameters=[
-                openapi.Parameter(
-                    name="club_id", in_=openapi.IN_QUERY, description="Club id", type=openapi.TYPE_INTEGER, required=True
-                )
-            ],
             responses={200: openapi.Response(description="User role in club", examples={"role": "admin"})},
             tags=["Club"]
     )
-    def club_user_role(self, request):
-        club_id = request.query_params.get("club_id")
-        club = Club.objects.filter(id=club_id).first()
+    def club_user_role(self, request, pk):
+        club = Club.objects.filter(id=pk).first()
         if not club:
             raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Club not found")
         
