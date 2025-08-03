@@ -421,6 +421,31 @@ class ChampionshipViewSet(ViewSet):
 
 class ClubViewSet(ViewSet):
     @swagger_auto_schema(
+            operation_summary="User club role",
+            operation_description="User club role",
+            manual_parameters=[
+                openapi.Parameter(
+                    name="club_id", in_=openapi.IN_QUERY, description="Club id", type=openapi.TYPE_INTEGER, required=True
+                )
+            ],
+            responses={200: openapi.Response(description="User role in club", examples={"role": "admin"})},
+            tags=["Club"]
+    )
+    def club_user_role(self, request):
+        club_id = request.query_params.get("club_id")
+        club = Club.objects.filter(id=club_id).first()
+        if not club:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Club not found")
+        
+        if request.user.id == club.admin.id:
+            return Response(data={"role": "admin"}, status=status.HTTP_200_OK)
+        
+        elif club.members.filter(id=request.user.id).exists():
+            return Response(data={"role": "memeber"}, status=status.HTTP_200_OK)
+        
+        return Response(data={"role": "guest"}, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(
             operation_summary="User to club requests",
             operation_description="User to club requests",
             responses={200: UserToClubRequestSerializer(many=True)},
