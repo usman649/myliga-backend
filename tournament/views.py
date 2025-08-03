@@ -451,12 +451,12 @@ class ClubViewSet(ViewSet):
             raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Club not found")
         
         if request.user.id == club.admin.id:
-            return Response(data={"role": "admin"}, status=status.HTTP_200_OK)
+            return Response(data={"role": "admin", "ok": True}, status=status.HTTP_200_OK)
         
         elif club.members.filter(id=request.user.id).exists():
-            return Response(data={"role": "memeber"}, status=status.HTTP_200_OK)
-        
-        return Response(data={"role": "guest"}, status=status.HTTP_200_OK)
+            return Response(data={"role": "member", "ok": True}, status=status.HTTP_200_OK)
+
+        return Response(data={"role": "guest", "ok": True}, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
             operation_summary="User to club requests",
