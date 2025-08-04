@@ -142,30 +142,30 @@ class ClubRating(BaseModel):
     def __str__(self):
         return self.club.name
     
-def save(self, *args, update_positions=True, **kwargs):
-    self.points = self.wins * 3 + self.draws
-    self.goal_difference = self.goals_scored - self.goals_conceded
-    super().save(*args, **kwargs)
-    if update_positions:
-        self.update_positions()
+    def save(self, *args, update_positions=True, **kwargs):
+        self.points = self.wins * 3 + self.draws
+        self.goal_difference = self.goals_scored - self.goals_conceded
+        super().save(*args, **kwargs)
+        if update_positions:
+            self.update_positions()
 
-def update_positions(self):
-    with transaction.atomic():
-        ratings = ClubRating.objects.filter(championship=self.championship)
-        for rating in ratings:
-            new_points = rating.wins * 3 + rating.draws
-            new_goal_diff = rating.goals_scored - rating.goals_conceded
-            if rating.points != new_points or rating.goal_difference != new_goal_diff:
-                # Prevent recursion by setting update_positions=False
-                rating.points = new_points
-                rating.goal_difference = new_goal_diff
-                rating.save(update_fields=['points', 'goal_difference'], update_positions=False)
+    def update_positions(self):
+        with transaction.atomic():
+            ratings = ClubRating.objects.filter(championship=self.championship)
+            for rating in ratings:
+                new_points = rating.wins * 3 + rating.draws
+                new_goal_diff = rating.goals_scored - rating.goals_conceded
+                if rating.points != new_points or rating.goal_difference != new_goal_diff:
+                    # Prevent recursion by setting update_positions=False
+                    rating.points = new_points
+                    rating.goal_difference = new_goal_diff
+                    rating.save(update_fields=['points', 'goal_difference'], update_positions=False)
 
-        ordered_ratings = ratings.order_by('-points', '-goal_difference', '-goals_scored')
-        for idx, rating in enumerate(ordered_ratings, start=1):
-            if rating.position != idx:
-                rating.position = idx
-                rating.save(update_fields=['position'], update_positions=False)
+            ordered_ratings = ratings.order_by('-points', '-goal_difference', '-goals_scored')
+            for idx, rating in enumerate(ordered_ratings, start=1):
+                if rating.position != idx:
+                    rating.position = idx
+                    rating.save(update_fields=['position'], update_positions=False)
     
     class Meta:
         verbose_name = "Рейтинг клуба"
