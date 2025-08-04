@@ -32,7 +32,7 @@ def user_to_club_notification(sender, instance, created, **kwargs):
                 "ru": f"{instance.user.full_name} отправил(а) запрос на вступление в ваш клуб.",
                 "en": f"{instance.user.full_name} has requested to join your club.",
             },
-            status=instance.status
+            object_id=instance.id
         )
     
     elif not created:
@@ -45,7 +45,7 @@ def user_to_club_notification(sender, instance, created, **kwargs):
                     "ru": f"Ваша заявка на вступление в клуб {instance.club.name} была одобрена администратором.",
                     "en": f"Your request to join the club {instance.club.name} has been accepted by the admin.",
                 },
-                status=instance.status
+                object_id=instance.id
             )
         elif instance.status == "rejected":
             Notification.objects.create(
@@ -56,7 +56,7 @@ def user_to_club_notification(sender, instance, created, **kwargs):
                     "ru": f"Ваша заявка на вступление в клуб {instance.club.name} была отклонена администратором.",
                     "en": f"Your request to join the club {instance.club.name} has been declined by the admin.",
                 },
-                status=instance.status
+                object_id=instance.id
             )
 
 
@@ -72,7 +72,7 @@ def club_to_championship_notification(sender, instance, created, **kwargs):
                 "ru": f"Клуб {instance.club.name} отправил запрос на участие в чемпионате {instance.championship.name}.",
                 "en": f"The club {instance.club.name} has requested to join the championship {instance.championship.name}.",
             },
-            status=instance.status
+            object_id=instance.id
         )
     elif not created:
         admin = instance.club.admin
@@ -85,7 +85,7 @@ def club_to_championship_notification(sender, instance, created, **kwargs):
                     "ru": f"Заявка вашего клуба {instance.club.name} на участие в чемпионате {instance.championship.name} была одобрена организатором.",
                     "en": f"Your club {instance.club.name}'s request to join the championship {instance.championship.name} has been accepted by the organizer.",
                 },
-                status=instance.status
+                object_id=instance.id
             )
         elif instance.status == "rejected":
             Notification.objects.create(
@@ -96,7 +96,7 @@ def club_to_championship_notification(sender, instance, created, **kwargs):
                     "ru": f"Заявка вашего клуба {instance.club.name} на участие в чемпионате {instance.championship.name} была отклонена организатором.",
                     "en": f"Your club {instance.club.name}'s request to join the championship {instance.championship.name} has been declined by the organizer.",
                 },
-                status=instance.status
+                object_id=instance.id
 
             )
 
@@ -129,7 +129,7 @@ def match_date_change_request_notification(sender, instance, created, **kwargs):
                 "ru": f"{instance.club.name} клуб отправил запрос на перенос даты матча {match.host_club.name} vs {match.guest_club.name} на {instance.requested_date}.",
                 "en": f"{instance.club.name} club has sent a request to reschedule the match {match.host_club.name} vs {match.guest_club.name} to {instance.requested_date}.",
             },
-            status=instance.status
+            object_id=instance.id
         )
 
     elif not created:
@@ -143,9 +143,9 @@ def match_date_change_request_notification(sender, instance, created, **kwargs):
                     "ru": f"Ваш запрос на перенос даты матча {instance.match.host_club.name} vs {instance.match.guest_club.name} на {instance.requested_date} был принят.",
                     "en": f"Your request to reschedule the match {instance.match.host_club.name} vs {instance.match.guest_club.name} to {instance.requested_date} has been accepted.",
                 },
-                status=instance.status
+                object_id=instance.id
             )
-            
+
         elif instance.status == "rejected":
             club_admin = instance.club.admin
             Notification.objects.create(
@@ -156,5 +156,5 @@ def match_date_change_request_notification(sender, instance, created, **kwargs):
                     "ru": f"Ваш запрос на перенос даты матча {instance.match.host_club.name} vs {instance.match.guest_club.name} на {instance.requested_date} был отклонён.",
                     "en": f"Your request to reschedule the match {instance.match.host_club.name} vs {instance.match.guest_club.name} to {instance.requested_date} has been rejected.",
                 },
-                status=instance.status
+                object_id=instance.id
             )

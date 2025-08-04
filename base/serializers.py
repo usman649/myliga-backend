@@ -3,6 +3,7 @@ from .models import Region, Town, News, Event, Notification, Logo, ChampionshipL
 from exceptions.error_exceptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
 from config import settings
+from tournament.models import UserToClubRequest, ClubToChampionshipRequest, MatchDateChangeRequest
 
 class ChampionshipLogoSerializer(serializers.ModelSerializer):
     class Meta:
@@ -86,15 +87,28 @@ class EventSerializer(serializers.ModelSerializer):
 
 
 class NotificationSerializer(serializers.ModelSerializer):
+    status = serializers.SerializerMethodField()
     class Meta:
         model = Notification
         fields = (
             'id',
             'type',
             'message',
+            'object_id',
             'status',
             'created_at'
         )
+
+    def get_status(self, obj):
+        if not obj.object_id:
+            return None
+        if obj.type == "user_to_club":
+            req = UserToClubRequest.objects.filter(id=obj.object_id).first()
+        elif obj.type == "club_to_championship":
+            req = ClubToChampionshipRequest.objects.filter(id=obj.object_id).first()
+        elif obj.type == "match_date_change":
+            req = MatchDateChangeRequest.objects.filter(id=obj.object_id).first()
+        return req.status if req else None
 
 class PaginationSerializer(serializers.Serializer):
     page = serializers.IntegerField(
