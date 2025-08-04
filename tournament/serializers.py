@@ -475,7 +475,8 @@ class MatchResultUpdateSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "host_team_score",
-            "guest_team_score"
+            "guest_team_score",
+            "is_completed"
         )
 
 class ClubMatchSerializer(serializers.ModelSerializer):

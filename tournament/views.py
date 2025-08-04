@@ -843,7 +843,14 @@ class MatchViewSet(ViewSet):
     @swagger_auto_schema(
         operation_summary="Match results update",
         operation_description="Match results update",
-        request_body=MatchResultUpdateSerializer(),
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=["host_team_score", "guest_team_score"],
+            properties={
+                "host_team_score": openapi.Schema(type=openapi.TYPE_NUMBER, description="Host team score"),
+                "guest_team_score": openapi.Schema(type=openapi.TYPE_NUMBER, description="Guest team score"),
+            },
+        ),
         responses={200: MatchSerializer()},
         tags=["Match"]
     )
@@ -853,13 +860,12 @@ class MatchViewSet(ViewSet):
         if not match:
             raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Match not found or you are not the organizer of this match")
         
+        data["is_completed"] = True
         serializer = MatchResultUpdateSerializer(match, data=data, partial=True, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
         
         serializer.save()
-        match.is_completed = True
-        match.save(update_fields=["is_completed"])
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
     @swagger_auto_schema(
