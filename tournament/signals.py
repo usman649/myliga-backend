@@ -15,10 +15,11 @@ def update_club_ratings_on_match_save(sender, instance, created, **kwargs):
     ).first()
 
     host_rating.matches_played += 1
+    guest_rating.matches_played += 1
+
     host_rating.goals_scored += instance.host_team_score
     host_rating.goals_conceded += instance.guest_team_score
 
-    guest_rating.matches_played += 1
     guest_rating.goals_scored += instance.guest_team_score
     guest_rating.goals_conceded += instance.host_team_score
 
@@ -32,5 +33,21 @@ def update_club_ratings_on_match_save(sender, instance, created, **kwargs):
         host_rating.draws += 1
         guest_rating.draws += 1
 
+    host_rating.points = host_rating.wins * 3 + host_rating.draws
+    guest_rating.points = guest_rating.wins * 3 + guest_rating.draws
+
+    host_rating.goal_difference = host_rating.goals_scored - host_rating.goals_conceded
+    guest_rating.goal_difference = guest_rating.goals_scored - guest_rating.goals_conceded
+
     host_rating.save()
     guest_rating.save()
+
+    update_positions_for_championship(instance.championship)
+
+def update_positions_for_championship(championship):
+    ratings = ClubRating.objects.filter(championship=championship)
+    ordered_ratings = ratings.order_by('-points', '-goal_difference', '-goals_scored')
+    for idx, rating in enumerate(ordered_ratings, start=1):
+        if rating.position != idx:
+            rating.position = idx
+            rating.save(update_fields=['position'])
