@@ -431,6 +431,18 @@ class MatchSerializer(serializers.ModelSerializer):
             'is_completed'
         )
 
+class MatchDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Match
+        fields = (
+            "id",
+            "host_club",
+            "guest_club",
+            "match_date",
+            "stadium",
+            "is_completed"
+        )
+
 class MatchNearbySerializer(serializers.ModelSerializer):
     host_club = ClubSerializer(read_only=True)
     guest_club = ClubSerializer(read_only=True)

@@ -24,7 +24,7 @@ from .serializers import ClubSerializer, ClubDetailSerializer, ClubCreateSeriali
     ChampionshipCreateSerializer, MatchSerializer, MatchParamSerializer, ClubChampionshipParamSerializer, ClubMatchSerializer, ChampionshipUpdateSerializer, ChampionshipMatchParamSerializer, MatchUpdateSerializer, ChampionshipFormatSerializer, ChampionshipClubSerializer, \
     ChampionshipClubRatingTableSerializer, UserToClubRequestSerializer, ClubToChampionshipRequestSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSerializer, \
     ClubUpdateSerializer, RequestsUpdateSerializer, MatchCreateSerializer, UserToClubRequestCreateSerializer, ClubToChampionshipRequestCreateSwaggerSerializer, MyChampionshipSerializer, MatchNearbySerializer, \
-    ClubUserRemoveSerializer, ChampionshipClubRemoveSerializer, ChampionshipAdminClubSerializer, MatchResultUpdateSerializer
+    ClubUserRemoveSerializer, ChampionshipClubRemoveSerializer, ChampionshipAdminClubSerializer, MatchResultUpdateSerializer, MatchDetailSerializer
 
 
 class ChampionshipViewSet(ViewSet):
@@ -809,7 +809,7 @@ class MatchViewSet(ViewSet):
     @swagger_auto_schema(
             operation_summary="Match detail",
             operation_description="Match detail",
-            responses={200: MatchSerializer()},
+            responses={200: MatchDetailSerializer()},
             tags=["Match"]
     )
     def match_detail(self, request, pk):
@@ -817,7 +817,7 @@ class MatchViewSet(ViewSet):
         if not match:
             raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Match not found")
         
-        serializer = MatchSerializer(match, context={"request": request})
+        serializer = MatchDetailSerializer(match, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
     
     @swagger_auto_schema(
