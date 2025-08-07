@@ -205,7 +205,7 @@ class ChampionshipViewSet(ViewSet):
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
         
-        clubs_check = championship.club_championships.filter(Q(id=serializer.validated_data.get("host_club")) | Q(id=serializer.validated_data.get("guest_club")))
+        clubs_check = championship.club_championships.filter(Q(id=serializer.validated_data.get("host_club").id) | Q(id=serializer.validated_data.get("guest_club").id))
         if clubs_check.count() != 2:
             raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Clubs not found in this championship")
 
