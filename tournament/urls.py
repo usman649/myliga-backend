@@ -13,7 +13,7 @@ urlpatterns = [
     path("championships/my/", ChampionshipViewSet.as_view({"get": "my_championships"}), name="my_championships"),
     path("nearby/match/", MatchViewSet.as_view({"get": "nearby_match"}), name="nearby_match"),
     path("championships/<int:pk>/matches/", ChampionshipViewSet.as_view({"get": "championship_matches", "post": "create_match"}), name="championship_matches"),
-    path("matches/<int:pk>/", MatchViewSet.as_view({"patch": "update_match"}), name="update_match"),
+    path("matches/<int:pk>/", MatchViewSet.as_view({"get": "match_detail", "patch": "update_match"}), name="update_match"),
     path("championships/formats/", ChampionshipViewSet.as_view({"get": "chamionship_format"}), name="chamionship_format"),
     path("championships/<int:pk>/clubs/", ChampionshipViewSet.as_view({"get": "championship_clubs"}), name="championship_clubs"),
     path("championships/<int:pk>/tables/", ChampionshipViewSet.as_view({"get": "championship_clubs_table"}), name="championship_clubs_table"),
@@ -33,5 +33,5 @@ urlpatterns = [
     path("matches/<int:pk>/date-change-requests/", MatchViewSet.as_view({"post": "create_match_date_change_request"}), name="match_date_change_requests"),
     path("matches-date-change-requests/<int:pk>/", MatchViewSet.as_view({"patch": "update_match_date_change_request"}), name="update_match_date_change_request"),
     path("clubs/<int:pk>/user-role/", ClubViewSet.as_view({"get": "club_user_role"}), name="club_user_role"),
-    path("championships/<int:pk>/user-role/", ChampionshipViewSet.as_view({"get": "championship_user_role"}), name="championship_user_role")
+    path("championships/<int:pk>/user-role/", ChampionshipViewSet.as_view({"get": "championship_user_role"}), name="championship_user_role"),
 ]

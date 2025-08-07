@@ -807,6 +807,20 @@ class ClubViewSet(ViewSet):
 
 class MatchViewSet(ViewSet):
     @swagger_auto_schema(
+            operation_summary="Match detail",
+            operation_description="Match detail",
+            responses={200: MatchSerializer()},
+            tags=["Match"]
+    )
+    def match_detail(self, request, pk):
+        match = Match.objects.filter(id=pk).first()
+        if not match:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Match not found")
+        
+        serializer = MatchSerializer(match, context={"request": request})
+        return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
+    
+    @swagger_auto_schema(
         operation_summary="Nearby match",
         operation_description="Nearby match",
         responses={200: MatchNearbySerializer()},
