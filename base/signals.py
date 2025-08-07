@@ -113,7 +113,8 @@ def new_championship_notification(sender, instance, created, **kwargs):
                     "uz": f"Yangi chempionat uchun ro'yxatdan o'tish boshlandi: {instance.name} — so'rov yuboring!",
                     "ru": f"Открыта регистрация на новый чемпионат: {instance.name} — отправьте заявку!",
                     "en": f"Registration for the new championship {instance.name} is open — send a request!"
-                }
+                },
+                object_id=instance.id
             )
 
 @receiver(post_save, sender=MatchDateChangeRequest)
