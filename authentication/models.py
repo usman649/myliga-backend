@@ -34,6 +34,18 @@ class User(BaseModel):
         verbose_name = "Пользователь"
         verbose_name_plural = "Пользователи"
         ordering = ("-created_at",)
+
+class FcmToken(BaseModel):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Пользователь")
+    device_id = models.CharField(max_length=300, verbose_name="ID устройства")
+    fcm_token = models.CharField(max_length=300, verbose_name="Фсм Токен")
+
+    def __str__(self):
+        return str(self.id)
+
+    class Meta:
+        verbose_name = "Фсм Токен"
+        verbose_name_plural = "Фсм Токены"
         
 
 class OTP(BaseModel):
