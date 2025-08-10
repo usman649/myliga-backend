@@ -1,7 +1,24 @@
 from rest_framework import serializers
-from .models import User
+from .models import User, FcmToken
 from .utils import validate_number
 from django.contrib.auth.hashers import make_password
+
+class FCMTokenDeleteSerializer(serializers.Serializer):
+    device_id = serializers.CharField(max_length=300, required=True)
+
+class FCMTokenRequestSerializer(serializers.Serializer):
+    fcm_token = serializers.CharField(max_length=300, required=True)
+    device_id = serializers.CharField(max_length=300, required=True)
+
+class FCMTokenSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FcmToken
+        fields = (
+            "id",
+            "user",
+            "device_id",
+            "fcm_token",
+        )
 
 class NewOtpSerializer(serializers.Serializer):
     telegram_id = serializers.IntegerField(required=True)

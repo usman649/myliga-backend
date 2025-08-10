@@ -54,7 +54,8 @@ class IsAuthenticatedMiddleware(MiddlewareMixin):
             "match_date_change_requests",
             "update_match_date_change_request",
             "club_user_role",
-            "championship_user_role"
+            "championship_user_role",
+            "fcm_token"
         }
 
         match = request.resolver_match
