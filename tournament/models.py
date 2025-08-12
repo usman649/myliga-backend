@@ -173,7 +173,4 @@ class ClubToChampionshipRequest(BaseModel):
         verbose_name = "Запрос на вступление в чемпионат"
         verbose_name_plural = "Запросы на вступление в чемпионаты"
         ordering = ("-created_at",)
-        unique_together = (
-            ("club", "championship")
-        )
 
