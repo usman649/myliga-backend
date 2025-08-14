@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import User, OTP
+from .models import User, OTP, FcmToken
 from django.contrib.auth.hashers import make_password
 
 @admin.register(User)
@@ -12,6 +12,14 @@ class UserAdmin(admin.ModelAdmin):
 @admin.register(OTP)
 class OTPAdmin(admin.ModelAdmin):
     list_display = ("id", "user", "otp_code", "is_used")
+    list_display_links = ("id", "user")
+    
+    def has_add_permission(self, request):
+        return False
+    
+@admin.register(FcmToken)
+class FcmTokenAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "fcm_token")
     list_display_links = ("id", "user")
     
     def has_add_permission(self, request):
