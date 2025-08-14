@@ -103,12 +103,11 @@ class NotificationSerializer(serializers.ModelSerializer):
         if not obj.object_id:
             return None
         if obj.type == "user_to_club":
-            req = UserToClubRequest.objects.filter(id=obj.object_id).first()
+           return UserToClubRequest.objects.filter(id=obj.object_id).first().status
         elif obj.type == "club_to_championship":
-            req = ClubToChampionshipRequest.objects.filter(id=obj.object_id).first()
+            return ClubToChampionshipRequest.objects.filter(id=obj.object_id).first().status
         elif obj.type == "match_date_change":
-            req = MatchDateChangeRequest.objects.filter(id=obj.object_id).first()
-        return req.status if req else None
+            return MatchDateChangeRequest.objects.filter(id=obj.object_id).first().status
 
 class PaginationSerializer(serializers.Serializer):
     page = serializers.IntegerField(
