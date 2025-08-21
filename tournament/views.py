@@ -710,7 +710,11 @@ class ClubViewSet(ViewSet):
         if not param_serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=param_serializer.errors)
         
-        members = User.objects.filter(club_members__id=pk).exclude(club_members__admin_id=request.user.id)
+        club = Club.objects.filter(id=pk).first()
+        if not club:
+            raise CustomApiException(error_code=ErrorCodes.NOT_FOUND, message="Club not found")
+        
+        members = User.objects.filter(club_members__id=pk).exclude(id=club.admin.id)
         return Response(data={"result": get_members_paginator(response_data=members, 
                                                               page=param_serializer.validated_data.get("page"),
                                                               page_size=param_serializer.validated_data.get("page_size"),
