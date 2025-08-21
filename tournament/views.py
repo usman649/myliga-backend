@@ -539,7 +539,7 @@ class ClubViewSet(ViewSet):
         tags=["Club"]
     )
     def user_to_club_request(self, request, pk):
-        user_club_request = UserToClubRequest.objects.filter(user_id=request.user.id, club_id=pk).exclude(status="rejected").first()
+        user_club_request = UserToClubRequest.objects.filter(user_id=request.user.id, club_id=pk, club__members_id=request.user.id).exclude(status="rejected").first()
         if user_club_request:
             return Response(status=status.HTTP_204_NO_CONTENT)
         
