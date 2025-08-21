@@ -269,7 +269,7 @@ class ClubSerializer(serializers.ModelSerializer):
         user = self.context["request"].user
         if user.id == obj.admin.id:
             return "accepted"
-        user_to_club_request = UserToClubRequest.objects.filter(user_id=user.id, club_id=obj.id).first()
+        user_to_club_request = UserToClubRequest.objects.filter(user_id=user.id, club_id=obj.id, club__members__id=user.id).first()
         if user_to_club_request:
             return user_to_club_request.status
         return "initial"
@@ -401,7 +401,7 @@ class ClubDetailSerializer(serializers.ModelSerializer):
         user = self.context["request"].user
         if user.id == obj.admin.id:
             return "accepted"
-        user_to_club_request = UserToClubRequest.objects.filter(user_id=user.id, club_id=obj.id).first()
+        user_to_club_request = UserToClubRequest.objects.filter(user_id=user.id, club_id=obj.id, club__members__id=user.id).first()
         if user_to_club_request:
             return user_to_club_request.status
         return "initial"
