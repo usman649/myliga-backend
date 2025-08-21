@@ -2,7 +2,7 @@ import os
 from pyfcm import FCMNotification
 from authentication.models import FcmToken
 
-def push_notification(message_title: str, message_body: dict, fcm: str) -> bool:
+def push_notification(message_title: str, message_body: str, fcm: str) -> bool:
     """
     Sends a push notification to a user.
 
@@ -19,8 +19,7 @@ def push_notification(message_title: str, message_body: dict, fcm: str) -> bool:
         result = push_service.notify(
             fcm_token=fcm,
             notification_title=message_title,
-            # notification_body=message_body,
-            data_payload=message_body
+            notification_body=message_body
         )
         print(result)
         return True
