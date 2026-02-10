@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-!h-ls+c(965%k(t=i$*%4rfshwxax-wwd8pupa0+rq)9vpj*wx')
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
 SHOW_SWAGGER = int(os.getenv('DJANGO_SHOW_SWAGGER', 1))
 DEBUG = int(os.getenv('DEBUG', 1))
 
