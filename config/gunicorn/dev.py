@@ -1,9 +1,9 @@
-project_name = 'champ-planner-backend'
+project_name = 'myliga-backend'
 
 wsgi_app = "config.wsgi:application"
 loglevel = 'debug'
 workers = 1
-bind = '0.0.0.0:8020'
+bind = '0.0.0.0:8022'
 reload = False
 accesslog = errorlog = f'/var/log/gunicorn/{project_name}-dev.log'
 capture_output = True

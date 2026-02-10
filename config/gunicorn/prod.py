@@ -1,7 +1,7 @@
 """Gunicorn *production* config file (suppose > prod.py)"""
 
 """Django WSGI application path in pattern MODULE_NAME:VARIABLE_NAME"""
-project_name = 'champ-planner-backend'
+project_name = 'myliga-backend'
 wsgi_app = "config.wsgi:application"
 """The granularity of Error log outputs"""
 loglevel = "debug"
