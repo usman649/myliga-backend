@@ -3,7 +3,7 @@ from rest_framework import serializers
 from .models import MerchatTransactionsModel
 from payment.utils.exceptions import IncorrectAmount
 from payment.utils.exceptions import PerformTransactionDoesNotExist
-
+from base.models import Championship
 
 class MerchatTransactionsModelSerializer(serializers.ModelSerializer):
 
@@ -15,17 +15,20 @@ class MerchatTransactionsModelSerializer(serializers.ModelSerializer):
         """
         Validate the data given to the MerchatTransactionsModel.
         """
-        if data.get("order_id") is not None:
+
+        order_id = data.get("order_id")
+        amount = data.get("amount")
+
+        if order_id is not None:
             try:
-                order = Order.objects.get(
-                    id=data['order_id']
-                )
-                if order.amount != int(data['amount']):
+                obj = Championship.objects.get(id=order_id)
+                obj_price_tiyin = int(obj.price * 100)
+
+                if obj_price_tiyin != int(amount):
                     raise IncorrectAmount()
 
-            except IncorrectAmount:
-                raise IncorrectAmount()
-
+            except Championship.DoesNotExist:
+                raise PerformTransactionDoesNotExist()
         return data
 
     def validate_amount(self, amount) -> int:
@@ -44,10 +47,10 @@ class MerchatTransactionsModelSerializer(serializers.ModelSerializer):
         :param order_id: string -> Order Indentation.
         """
         try:
-            Order.objects.get(
+            Championship.objects.get(
                 id=order_id,
             )
-        except Order.DoesNotExist:
+        except Championship.DoesNotExist:
             raise PerformTransactionDoesNotExist()
 
         return order_id
@@ -87,4 +90,3 @@ class PaymeTransactionSerializer(serializers.ModelSerializer):
             return int(obj.created_at_ms)
         except (TypeError, ValueError):
             return None
-
