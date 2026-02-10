@@ -13,6 +13,9 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import  os
 from datetime import timedelta
+from dotenv import load_dotenv
+load_dotenv()
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -25,7 +28,7 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-!h-ls+c(965%k(t=i$*
 SHOW_SWAGGER = int(os.getenv('DJANGO_SHOW_SWAGGER', 1))
 DEBUG = int(os.getenv('DEBUG', 1))
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '127.0.0.1').split(",")
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS').split(',')
 
 # Application definition
 
@@ -127,12 +130,13 @@ PAYME_ACCOUNT_MODEL = os.getenv('PAYME_ACCOUNT_MODEL')
 PAYME_ONE_TIME_PAYMENT = int(os.getenv('PAYME_ONE_TIME_PAYMENT', 1))
 PAYME_DISABLE_ADMIN = int(os.getenv('PAYME_DISABLE_ADMIN', 0))
 
-
-
-
-
-
-
+PAYME = {
+    'PAYME_ID': PAYME_ID,
+    'PAYME_KEY': PAYME_KEY,
+    'PAYME_ACCOUNT': PAYME_ACCOUNT_FIELD,
+    'PAYME_AMOUNT': PAYME_AMOUNT_FIELD,
+    'PAYME_MIN_AMOUNT': 100000,
+}
 
 
 # Password validation

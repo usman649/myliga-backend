@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from payment.models import MerchatTransactionsModel
 from payment.serializers import PaymeTransactionSerializer
 
