@@ -1,3 +1,4 @@
+from ckeditor_uploader.fields import RichTextUploadingField
 from django.utils import timezone
 from django.conf import settings
 from django.db import models
@@ -40,6 +41,8 @@ class UserSubscription(models.Model):
 
 class Tournament(models.Model):
     title = models.CharField(max_length=255)
+    description = RichTextField(null=True)
+    image = models.ImageField(upload_to="images/",verbose_name="Tournament Image", null=True)
     entry_fee = models.DecimalField(max_digits=12, decimal_places=2)
     start_date = models.DateTimeField()
     is_active = models.BooleanField(default=True)
@@ -100,3 +103,18 @@ class Championship(BaseModel):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class News(BaseModel):
+    title = models.CharField(max_length=255, verbose_name="Заголовок")
+    description = RichTextUploadingField(verbose_name="Описание")
+    image = models.ImageField(upload_to="news/", verbose_name="Изображение")
+    is_active = models.BooleanField(default=True, verbose_name="Активно")
+
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name = "Новость"
+        verbose_name_plural = "Новости"
+        ordering = ("-created_at",)
