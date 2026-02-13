@@ -2,7 +2,6 @@ from django.db import models
 from .utils import validate_number
 from abstract_model.base_model import BaseModel
 
-
 GENDER_CHOICES = (
     ('M', 'Male'),
     ('F', 'Female')
@@ -45,12 +44,16 @@ class User(BaseModel):
 
 
     def __str__(self):
-        return str(self.full_name)
+        return self.full_name if self.full_name else self.phone_number
 
     class Meta:
         verbose_name = "Пользователь"
         verbose_name_plural = "Пользователи"
         ordering = ("-created_at",)
+
+    @property
+    def is_authenticated(self):
+        return True
 
 
 class FcmToken(BaseModel):
@@ -78,3 +81,5 @@ class OTP(BaseModel):
     class Meta:
         verbose_name = "ОТП"
         verbose_name_plural = "ОТП"
+
+

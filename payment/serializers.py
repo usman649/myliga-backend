@@ -1,5 +1,7 @@
 from django.conf import settings
 from rest_framework import serializers
+
+from base.models import SubscriptionPlan
 from .models import MerchatTransactionsModel
 from payment.utils.exceptions import IncorrectAmount
 from payment.utils.exceptions import PerformTransactionDoesNotExist
@@ -21,13 +23,13 @@ class MerchatTransactionsModelSerializer(serializers.ModelSerializer):
 
         if order_id is not None:
             try:
-                obj = Championship.objects.get(id=order_id)
+                obj = SubscriptionPlan.objects.get(id=order_id)
                 obj_price_tiyin = int(obj.price * 100)
 
                 if obj_price_tiyin != int(amount):
                     raise IncorrectAmount()
 
-            except Championship.DoesNotExist:
+            except SubscriptionPlan.DoesNotExist:
                 raise PerformTransactionDoesNotExist()
         return data
 
@@ -47,10 +49,10 @@ class MerchatTransactionsModelSerializer(serializers.ModelSerializer):
         :param order_id: string -> Order Indentation.
         """
         try:
-            Championship.objects.get(
+            SubscriptionPlan.objects.get(
                 id=order_id,
             )
-        except Championship.DoesNotExist:
+        except SubscriptionPlan.DoesNotExist:
             raise PerformTransactionDoesNotExist()
 
         return order_id
