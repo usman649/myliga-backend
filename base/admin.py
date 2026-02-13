@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from base.models import Championship, Order, SubscriptionPlan, UserSubscription, Tournament, TournamentParticipant
+from base.models import Championship, Order, SubscriptionPlan, UserSubscription, Tournament, TournamentParticipant, News
 from django.contrib import admin
 
 
@@ -30,5 +30,8 @@ class UserSubscriptionAdmin(admin.ModelAdmin):
     list_display = ('id','user', 'plan')
 
 
-
-
+@admin.register(News)
+class NewsAdmin(admin.ModelAdmin):
+    list_display = ("id", "title",)
+    list_display_links = ("id", "title")
+    search_fields = ("title",)
