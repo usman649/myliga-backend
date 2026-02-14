@@ -3,8 +3,17 @@ from rest_framework.viewsets import ViewSet
 from rest_framework.response import Response
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer, OTPVerifySerializer, NewOtpSerializer, \
-    FCMTokenRequestSerializer, FCMTokenSerializer, FCMTokenDeleteSerializer
+from .serializers import (
+    LoginSerializer,
+    RegisterSerializer,
+    UserSerializer,
+    OTPVerifySerializer,
+    NewOtpSerializer,
+    FCMTokenRequestSerializer,
+    FCMTokenSerializer,
+    FCMTokenDeleteSerializer,
+    UserGetSerializer
+)
 from .utils import otp_code_generator
 from exceptions.error_exeptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
@@ -193,6 +202,18 @@ class AuthViewSet(ViewSet):
         )
 
         return Response(data={"result": otp.otp_code, "ok": True}, status=status.HTTP_201_CREATED)
+
+
+    @swagger_auto_schema(
+        responses={200: UserGetSerializer()},
+        tags=["Auth"],
+        operation_summary="User Role",
+    )
+    def get_user_role(self,request):
+        user_query = User.objects.filter(role="trainer")
+        serializer = UserGetSerializer(user_query, context={"request": request},many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
 
 
 class OTPViewSet(ViewSet):
