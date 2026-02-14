@@ -53,7 +53,7 @@ class TournamentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Tournament
         fields = [
-            "id", "title", "description", "image", "entry_fee", "is_active"
+            "id", "title", "description", "image", "entry_fee", "is_active","created_at"
         ]
 
 

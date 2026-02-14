@@ -39,7 +39,7 @@ class UserSubscription(models.Model):
         return f"{self.user.full_name} - {self.plan.name}"
 
 
-class Tournament(models.Model):
+class Tournament(BaseModel):
     title = models.CharField(max_length=255)
     description = RichTextField(null=True)
     image = models.ImageField(upload_to="images/",verbose_name="Tournament Image", null=True)
