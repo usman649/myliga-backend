@@ -43,11 +43,13 @@ class UserSerializer(serializers.ModelSerializer):
             'birth_date',
             'region_choices',
             'gender',
-            'trainer_name',
+            'role',
             'weight',
             'degree'
         )
-
+class UserGetSerializer(serializers.Serializer):
+    id = serializers.IntegerField(required=True)
+    full_name = serializers.CharField(required=True)
 
 class RegisterSerializer(serializers.ModelSerializer):
     class Meta:

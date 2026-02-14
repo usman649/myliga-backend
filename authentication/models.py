@@ -7,6 +7,10 @@ GENDER_CHOICES = (
     ('F', 'Female')
 )
 
+USER_ROLE_CHOICES = (
+    ('trainer', 'Trainer'),
+    ('sportsman', 'Sportsman'),
+)
 
 class User(BaseModel):
     class RegionChoices(models.TextChoices):
@@ -35,9 +39,9 @@ class User(BaseModel):
 
     region_choices = models.CharField(max_length=50, choices=RegionChoices.choices, null=True, blank=True)
     gender = models.CharField(max_length=50, choices=GENDER_CHOICES, null=True, blank=True)
-    trainer_name = models.CharField(max_length=255, verbose_name="Имя тренера", blank=True, null=True)
     weight = models.IntegerField(blank=True, null=True)
     degree = models.CharField(max_length=255,null=True, blank=True)
+    role = models.CharField(max_length=50,choices=USER_ROLE_CHOICES, null=True, blank=True)
 
 
 
