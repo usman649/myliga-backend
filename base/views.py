@@ -2,9 +2,21 @@ from drf_yasg import openapi
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ViewSet
-from base.models import Championship, SubscriptionPlan, Tournament, Order, News
+from base.models import (
+    Championship,
+    SubscriptionPlan,
+    Tournament,
+    Order,
+    News
+)
+from base.serializers import (
+    ChampionshipSerializers,
+    OrderCreateSerializer,
+    NewsSerializer,
+    PaginationSerializer,
+    TournamentSerializer
+)
 from base.paginations.get_news import get_news_paginator
-from base.serializers import ChampionshipSerializers, OrderCreateSerializer, NewsSerializer, PaginationSerializer
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.response import Response
 
@@ -119,3 +131,13 @@ class NewsViewSet(ViewSet):
         serializer = NewsSerializer(news, context={"request": request})
         return Response(data={"result": serializer.data, "ok": True}, status=status.HTTP_200_OK)
 
+class TournamentViewSet(ViewSet):
+    @swagger_auto_schema(
+        responses={200: TournamentSerializer()},
+        tags=["Tournament"],
+        operation_summary="Tournament list",
+    )
+    def get_tournament_list(self, request):
+        tournaments = Tournament.objects.all()
+        serializer = TournamentSerializer(tournaments, many=True,context={"request": request})
+        return Response(serializer.data,status=status.HTTP_200_OK)
