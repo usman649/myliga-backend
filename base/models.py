@@ -5,6 +5,8 @@ from django.db import models
 from abstract_model.base_model import BaseModel
 from ckeditor.fields import RichTextField
 
+
+
 class SubscriptionPlan(models.Model):
     class DurationChoices(models.IntegerChoices):
         ONE_YEAR = 1, "1 year"

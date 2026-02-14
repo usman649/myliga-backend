@@ -1,5 +1,4 @@
 import base64
-from .serializers import MerchatTransactionsModelSerializer,PaymeTransactionSerializer
 from django.conf import settings
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,7 +11,6 @@ from payment.methods.create_transaction import CreateTransaction
 from payment.methods.cancel_transaction import CancelTransaction
 from payment.methods.perform_transaction import PerformTransaction
 from payment.methods.check_perform_transaction import CheckPerformTransaction
-from base.models import Order
 class MerchantAPIView(APIView):
     permission_classes = ()
     authentication_classes = ()
@@ -96,18 +94,7 @@ class MerchantAPIView(APIView):
         except Exception:
             return False
 
-class MerchantViewSet(ViewSet):
-    @swagger_auto_schema(
-        responses={200: PaymeTransactionSerializer()},
-        tags=['Payment'],
-    )
-    def check_perform(self,request):
-        data = request.data
-        order = Order.objects.all()
-        print(data)
 
-        if data["method"] == "CheckPerformTransaction":
-            return CheckPerformTransaction()
 
 
 
