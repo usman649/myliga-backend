@@ -5,8 +5,6 @@ from django.db import models
 from abstract_model.base_model import BaseModel
 from ckeditor.fields import RichTextField
 
-
-
 class SubscriptionPlan(models.Model):
     class DurationChoices(models.IntegerChoices):
         ONE_YEAR = 1, "1 year"
@@ -39,7 +37,7 @@ class UserSubscription(models.Model):
         return f"{self.user.full_name} - {self.plan.name}"
 
 
-class Tournament(models.Model):
+class Tournament(BaseModel):
     title = models.CharField(max_length=255)
     description = RichTextField(null=True)
     image = models.ImageField(upload_to="images/",verbose_name="Tournament Image", null=True)
