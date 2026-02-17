@@ -53,8 +53,24 @@ class TournamentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Tournament
         fields = [
-            "id", "title", "title_uz", "title_ru", "title_en", "description","description_uz", "description_ru", "description_en", "image", "entry_fee", "is_active","created_at"
+            "id",
+            "title",
+            "description",
+            "entry_fee",
+            "start_date",
+            "is_active",
+            "image"
         ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get('request')
+        language = 'ru'
+        if request and request.META.get('HTTP_ACCEPT_LANGUAGE') in settings.MODELTRANSLATION_LANGUAGES:
+            language = request.META.get('HTTP_ACCEPT_LANGUAGE')
+        self.fields["title"] = serializers.CharField(source=f'title_{language}')
+        self.fields["description"] = serializers.CharField(source=f'description_{language}')
+
 
 
 class NewsSerializer(serializers.ModelSerializer):
