@@ -166,7 +166,7 @@ class AuthViewSet(ViewSet):
         if not user:
             raise CustomApiException(error_code=ErrorCodes.USER_DOES_NOT_EXIST)
 
-        serializer = UserUpdateSerializer(user, data=request.data, partial=True, context={"request": request})
+        serializer = UserSerializer(user, data=request.data, partial=True, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
 
