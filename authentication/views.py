@@ -162,11 +162,11 @@ class AuthViewSet(ViewSet):
         tags=["Auth"]
     )
     def auth_me_update(self, request):
-        user = User.objects.first()
+        user = User.objects.filter(id=request.user.id).first()
         if not user:
             raise CustomApiException(error_code=ErrorCodes.USER_DOES_NOT_EXIST)
 
-        serializer = UserSerializer(user, data=request.data, partial=True, context={"request": request})
+        serializer = UserUpdateSerializer(user, data=request.data, partial=True, context={"request": request})
         if not serializer.is_valid():
             raise CustomApiException(error_code=ErrorCodes.VALIDATION_FAILED, message=serializer.errors)
 
