@@ -162,7 +162,7 @@ class AuthViewSet(ViewSet):
         tags=["Auth"]
     )
     def auth_me_update(self, request):
-        user = User.objects.filter(id=request.user.id).first()
+        user = User.objects.first()
         if not user:
             raise CustomApiException(error_code=ErrorCodes.USER_DOES_NOT_EXIST)
 

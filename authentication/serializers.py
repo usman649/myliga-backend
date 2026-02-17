@@ -45,7 +45,8 @@ class UserSerializer(serializers.ModelSerializer):
             'gender',
             'role',
             'weight',
-            'degree'
+            'degree',
+            'trainer'
         )
 class UserGetSerializer(serializers.Serializer):
     id = serializers.IntegerField(required=True)
