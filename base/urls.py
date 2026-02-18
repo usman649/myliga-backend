@@ -5,6 +5,7 @@ from .views import (
     OrderCreateViewSet,
     NewsViewSet,
     TournamentViewSet,
+    SubscriptionViewSet
 )
 from django.urls import path
 
@@ -15,4 +16,6 @@ urlpatterns = [
     path("news/", NewsViewSet.as_view({"get": "list_news"}), name="list_news"),
     path("news/<int:pk>/", NewsViewSet.as_view({"get": "news_detail"}), name="news_detail"),
     path('tournament/',TournamentViewSet.as_view({"get": "get_tournament_list"}), name='get_tournament_list'),
+    path('subscription/', SubscriptionViewSet.as_view({"get": "get_subscription_plan_list"}), name='subscription'),
+
 ]

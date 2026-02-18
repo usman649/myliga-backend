@@ -46,7 +46,7 @@ class SubscriptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = SubscriptionPlan
         fields = [
-            "id", "name", "duration_years", "price"
+            "id", "name", "duration", "price","description"
         ]
 
 class TournamentSerializer(serializers.ModelSerializer):
