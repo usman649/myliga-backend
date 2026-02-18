@@ -4,18 +4,19 @@ from django.conf import settings
 from django.db import models
 from abstract_model.base_model import BaseModel
 from ckeditor.fields import RichTextField
-
+from datetime import timedelta
 
 
 class SubscriptionPlan(models.Model):
-    class DurationChoices(models.IntegerChoices):
-        ONE_YEAR = 1, "1 year"
-        THREE_YEARS = 3, "3 years"
-        FIVE_YEARS = 5, "5 years"
-
+    class DurationChoices(models.TextChoices):
+        ONE_TIME = "one_time", "ONE_TIME"
+        ANNUAL = "year" ,"YEAR"
+        BY_TOURNAMENT = "by_tournament", "BY_TOURNAMENT"
+        FREE = "free", "FREE"
     name = models.CharField(max_length=100)
-    duration_years = models.IntegerField(choices=DurationChoices.choices)
+    duration= models.CharField(choices=DurationChoices.choices,blank=True, null=True,)
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    description = models.TextField(null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -32,7 +33,17 @@ class UserSubscription(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.end_date and self.plan:
-            self.end_date = self.start_date + timezone.timedelta(days=365 * self.plan.duration_years)
+            durations_in_days = {
+                "year": 365,
+                "one_time": 30,
+                "by_tournament": 15,
+                "free": 7,
+            }
+            days_to_add = durations_in_days.get(self.plan.duration, 0)
+
+            if days_to_add > 0:
+                self.end_date = self.start_date + timedelta(days=days_to_add)
+
         super().save(*args, **kwargs)
 
     def __str__(self):
