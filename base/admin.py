@@ -15,7 +15,7 @@ class OrderAdmin(admin.ModelAdmin):
 
 @admin.register(SubscriptionPlan)
 class SubscriptionPlanAdmin(admin.ModelAdmin):
-    list_display = ('id','name','duration_years', 'price')
+    list_display = ('id','name','duration', 'price')
 
 @admin.register(Tournament)
 class TournamentAdmin(admin.ModelAdmin):
