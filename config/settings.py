@@ -11,6 +11,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import  os
+from datetime import timedelta
+from dotenv import load_dotenv
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,13 +24,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-!h-ls+c(965%k(t=i$*%4rfshwxax-wwd8pupa0+rq)9vpj*wx'
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
+SHOW_SWAGGER = int(os.getenv('DJANGO_SHOW_SWAGGER', 1))
+DEBUG = int(os.getenv('DEBUG', 1))
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '127.0.0.1').split(',')
 
 # Application definition
 
@@ -37,6 +39,23 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+
+    "authentication",
+    "base",
+    "payment",
+
+
+    "rest_framework",
+    "drf_yasg",
+    "rest_framework_simplejwt",
+    "ckeditor",
+    "ckeditor_uploader",
+    "modeltranslation",
+    "payme"
+
+
+
 ]
 
 MIDDLEWARE = [
@@ -58,6 +77,7 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -70,7 +90,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+# https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
 DATABASES = {
     'default': {
@@ -79,9 +99,48 @@ DATABASES = {
     }
 }
 
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'authentication.custom_jwt.CustomJwtAuthentication',
+    ),
+
+}
+
+
+JWT_USE = True
+ACCESS_TOKEN_LIFETIME = timedelta(days=int(os.getenv('ACCESS_TOKEN_LIFETIME_DAYS', 30)))
+REFRESH_TOKEN_LIFETIME = timedelta(days=int(os.getenv('REFRESH_TOKEN_LIFETIME_DAYS', 365)))
+
+
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': ACCESS_TOKEN_LIFETIME,
+    'REFRESH_TOKEN_LIFETIME': REFRESH_TOKEN_LIFETIME,
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+}
+
+
+PAYTECH_LICENSE_API_KEY = os.getenv('PAYTECH_LICENSE_API_KEY', '')
+PAYME_ID = os.getenv('PAYME_ID', '')
+PAYME_KEY = os.getenv('PAYME_KEY', '')
+PAYME_ACCOUNT_FIELD = os.getenv('PAYME_ACCOUNT_FIELD', '')
+PAYME_AMOUNT_FIELD = os.getenv('PAYME_AMOUNT_FIELD', '')
+PAYME_ACCOUNT_MODEL = os.getenv('PAYME_ACCOUNT_MODEL', '')
+PAYME_ONE_TIME_PAYMENT = int(os.getenv('PAYME_ONE_TIME_PAYMENT', 1))
+PAYME_DISABLE_ADMIN = int(os.getenv('PAYME_DISABLE_ADMIN', 0))
+
+PAYME = {
+    'PAYME_ID': PAYME_ID,
+    'PAYME_KEY': PAYME_KEY,
+    'PAYME_ACCOUNT': PAYME_ACCOUNT_FIELD,
+    'PAYME_AMOUNT': PAYME_AMOUNT_FIELD,
+    'PAYME_MIN_AMOUNT': 100000,
+}
+
 
 # Password validation
-# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
+# https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -100,11 +159,20 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/5.2/topics/i18n/
+# https://docs.djangoproject.com/en/5.1/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+get_text = lambda x : x
+LANGUAGES = {
+    'uz':get_text('Uzbek'),
+    'ru':get_text('Russian'),
+    'en':get_text('English'),
+}
+MODELTRANSLATION_DEFAULT_LANGUAGE='ru'
+MODELTRANSLATION_LANGUAGES = ('uz','ru','en')
+
+TIME_ZONE = 'Asia/Tashkent'
 
 USE_I18N = True
 
@@ -112,11 +180,36 @@ USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
+# https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+CKEDITOR_UPLOAD_PATH = "uploads/ckeditor/"
+
+
+SWAGGER_SETTINGS = {
+    'SECURITY_DEFINITIONS': {
+        'jwt': {
+            'type': 'apiKey',
+            'name': 'Authorization',
+            'in': 'header'
+        }
+    },
+    'SWAGGER_UI_REQUEST_HEADERS': [
+        {
+            'name': 'Authorization',
+            'description': 'JWT Token',
+            'value': 'Bearer <your_jwt_token_here>'
+        },
+    ],
+    'LOGIN_URL': 'api/v1/auth/login',
+    "DEFAULT_MODEL_RENDERING": "example"
+}
 
 # Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
+# https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
