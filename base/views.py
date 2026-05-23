@@ -14,7 +14,8 @@ from base.serializers import (
     OrderCreateSerializer,
     NewsSerializer,
     PaginationSerializer,
-    TournamentSerializer
+    TournamentSerializer,
+    SubscriptionSerializer
 )
 from base.paginations.get_news import get_news_paginator
 from drf_yasg.utils import swagger_auto_schema
@@ -140,4 +141,14 @@ class TournamentViewSet(ViewSet):
     def get_tournament_list(self, request):
         tournaments = Tournament.objects.all()
         serializer = TournamentSerializer(tournaments, many=True,context={"request": request})
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
+class SubscriptionViewSet(ViewSet):
+    @swagger_auto_schema(
+        responses={200: SubscriptionSerializer()},
+        tags=["Subscription"],
+    )
+    def get_subscription_plan_list(self, request):
+        subscription_plans = SubscriptionPlan.objects.all()
+        serializer = SubscriptionSerializer(subscription_plans, many=True,context={"request": request})
         return Response(serializer.data,status=status.HTTP_200_OK)

@@ -42,7 +42,8 @@ class User(BaseModel):
     weight = models.IntegerField(blank=True, null=True)
     degree = models.CharField(max_length=255,null=True, blank=True)
     role = models.CharField(max_length=50,choices=USER_ROLE_CHOICES, null=True, blank=True)
-
+    trainer = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name='trainer_student', limit_choices_to={'role': 'trainer'},)
 
 
 

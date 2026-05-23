@@ -5,7 +5,7 @@ from .models import User, OTP
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ("id", "full_name", "phone_number")
+    list_display = ("id", "full_name", "phone_number","role")
     list_display_links = ("id", "full_name")
     search_fields = ("full_name", "phone_number")
     list_filter = ('town',)

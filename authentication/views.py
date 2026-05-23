@@ -18,6 +18,7 @@ from .utils import otp_code_generator
 from exceptions.error_exeptions import CustomApiException
 from exceptions.error_messages import ErrorCodes
 from .models import User, OTP, FcmToken
+from base.models import UserSubscription,SubscriptionPlan
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.views import TokenRefreshView
@@ -189,11 +190,19 @@ class AuthViewSet(ViewSet):
         if user:
             raise CustomApiException(error_code=ErrorCodes.ALREADY_EXISTS)
 
+        sub_plan = SubscriptionPlan.objects.filter(duration='free').first()
+
+
+
         user = User.objects.create(
             full_name=serializer.validated_data.get("full_name"),
             phone_number=serializer.validated_data.get("phone_number"),
-            telegram_id=serializer.validated_data.get("telegram_id")
+            telegram_id=serializer.validated_data.get("telegram_id"),
         )
+
+
+        user_sub = UserSubscription.objects.create(user=user, plan=sub_plan)
+        print(user_sub)
 
         otp = OTP.objects.create(
             user=user,

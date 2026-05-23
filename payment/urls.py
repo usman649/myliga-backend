@@ -4,4 +4,5 @@ from .views import MerchantAPIView
 
 urlpatterns = [
     path('', MerchantAPIView.as_view()),
+
 ]
